@@ -5,6 +5,7 @@
 // fill in what a new record usually says, save. Empty means no default.
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { Button, Card, Group, Loader, NumberInput, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { apiGet, apiPut } from '../../api/client.js';
@@ -343,6 +344,134 @@ const TABLES = [
   },
 ];
 
+// Every list a default view may be saved for.
+const LISTS = [
+  { name: "cash_accounts", labelKey: "cash_accounts", label: "Cash Accounts" },
+  { name: "cash_book", labelKey: "cash_book", label: "Cash Book" },
+  { name: "currency_rates", labelKey: "currency_rates", label: "Currency Rates" },
+  { name: "customer_ledger", labelKey: "customer_ledger", label: "Customer Ledger" },
+  { name: "customers", labelKey: "customers", label: "Customers" },
+  { name: "depot_ledger", labelKey: "depot_ledger", label: "Depot Ledger" },
+  { name: "depots", labelKey: "depots", label: "Depots" },
+  { name: "driver_ledger", labelKey: "driver_ledger", label: "Driver Ledger" },
+  { name: "drivers", labelKey: "drivers", label: "Drivers" },
+  { name: "expenses", labelKey: "expenses", label: "Expenses" },
+  { name: "loading_orders", labelKey: "loading_orders", label: "Loading Orders" },
+  { name: "loan_repayments", labelKey: "loan_repayments", label: "Loan Repayments" },
+  { name: "loans", labelKey: "loans", label: "Loans" },
+  { name: "owner_ledger", labelKey: "owner_ledger", label: "Owner Ledger" },
+  { name: "payments", labelKey: "payments", label: "Payments" },
+  { name: "prices", labelKey: "prices", label: "Prices" },
+  { name: "products", labelKey: "products", label: "Products" },
+  { name: "rate_history", labelKey: "rate_history", label: "Rate History" },
+  { name: "tanker_documents", labelKey: "tanker_documents", label: "Tanker Documents" },
+  { name: "tanker_owners", labelKey: "tanker_owners", label: "Tanker Owners" },
+  { name: "tankers", labelKey: "tankers", label: "Tankers" },
+  { name: "trips", labelKey: "trips", label: "Trips" },
+];
+
+// What a saved list default does, in words: its filters, its period, its
+// sort. Field names read as the list's own column names.
+function describeParams(params, t, table) {
+  const q = new URLSearchParams(params);
+  const parts = [];
+  const name = (field) => t(`${table}.${field}`, field.replace(/_/g, ' '));
+  const seen = new Set();
+  for (const [key, value] of q.entries()) {
+    let m = /^d\[([^\]]+)\]$/.exec(key);
+    if (m) {
+      seen.add(m[1]);
+      parts.push(`${name(m[1])}: ${t(`ui.period.${value}`, value.replace(/_/g, ' '))}`);
+      continue;
+    }
+    m = /^f\[([^\]]+)\]/.exec(key);
+    if (m && !seen.has(m[1])) {
+      if (q.get(`d[${m[1]}]`)) continue;
+      seen.add(m[1]);
+      parts.push(name(m[1]));
+    }
+  }
+  if (q.get('sort')) parts.push(`${t('ui.sorted_by', 'Sorted by')} ${name(q.get('sort'))} ${q.get('dir') === 'desc' ? '↓' : '↑'}`);
+  return parts.join(' · ') || '—';
+}
+
+function ListDefaults() {
+  const t = useT();
+  const queryClient = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ['list-defaults'],
+    queryFn: () => apiGet('/field-defaults/lists'),
+  });
+  const [adding, setAdding] = useState(null);
+  const set = LISTS.filter((l) => data?.[l.name]?.business);
+
+  async function clear(name) {
+    try {
+      await apiPut(`/field-defaults/lists/${name}`, { scope: 'business', params: null });
+      queryClient.invalidateQueries({ queryKey: ['list-defaults'] });
+    } catch (err) {
+      notifications.show({ color: 'red', message: err.message });
+    }
+  }
+
+  return (
+    <Stack>
+      <SectionHeading
+        title={t('ui.list_defaults', 'Lists')}
+        subtitle={t(
+          'ui.list_defaults_hint',
+          'What each list shows when it opens: its filters (a date can be a period such as Today) and its sort. Open the list, set them, then choose Default view › Save as default for everyone. Anybody can also save their own.'
+        )}
+      />
+      <Card withBorder>
+        {set.length === 0 ? (
+          <Text size="sm" c="dimmed">
+            {t('ui.list_defaults_none', 'No list has a default yet: every list opens on everything.')}
+          </Text>
+        ) : (
+          <Table>
+            <Table.Tbody>
+              {set.map((l) => (
+                <Table.Tr key={l.name}>
+                  <Table.Td w="30%">
+                    <Text size="sm" fw={500}>{t(l.labelKey, l.label)}</Text>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm">{describeParams(data[l.name].business, t, l.name)}</Text>
+                  </Table.Td>
+                  <Table.Td w={1}>
+                    <Group gap="xs" wrap="nowrap">
+                      <Button size="compact-xs" variant="light" component={Link} to={`/${l.name}?${data[l.name].business}`}>
+                        {t('ui.open', 'Open')}
+                      </Button>
+                      <Button size="compact-xs" variant="subtle" color="red" onClick={() => clear(l.name)}>
+                        {t('ui.clear', 'Clear')}
+                      </Button>
+                    </Group>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        )}
+      </Card>
+      <Group align="flex-end">
+        <Select
+          label={t('ui.list_defaults_set', 'Set a default for')}
+          data={LISTS.map((l) => ({ value: l.name, label: t(l.labelKey, l.label) }))}
+          value={adding}
+          onChange={setAdding}
+          searchable
+          w={280}
+        />
+        <Button variant="light" component={Link} to={adding ? `/${adding}` : '#'} disabled={!adding}>
+          {t('ui.open_list', 'Open the list')}
+        </Button>
+      </Group>
+    </Stack>
+  );
+}
+
 function RelationDefault({ field, value, onChange }) {
   const t = useT();
   const { data } = useQuery({
@@ -486,6 +615,7 @@ export default function FieldDefaults() {
           {t('ui.save', 'Save')}
         </Button>
       </Group>
+      <ListDefaults />
     </Stack>
   );
 }

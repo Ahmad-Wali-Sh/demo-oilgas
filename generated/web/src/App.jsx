@@ -121,6 +121,7 @@ import TripsBoard from './pages/trips/Board.jsx';
 import TripsForm from './pages/trips/Form.jsx';
 import TripsList from './pages/trips/List.jsx';
 import TripsListPrint from './pages/trips/ListPrint.jsx';
+import PrintSet from './components/PrintSet.jsx';
 
 // The nav, compiled from the schema.
 //
@@ -909,6 +910,14 @@ export default function App() {
         element={
           <ProtectedRoute>
             <LoadingOrdersPrintLoadingOrder />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/loading_orders/:id/print-set"
+        element={
+          <ProtectedRoute>
+            <PrintSet sheets={{ confirmation: LoadingOrdersPrintConfirmation, loading_order: LoadingOrdersPrintLoadingOrder, }} />
           </ProtectedRoute>
         }
       />
