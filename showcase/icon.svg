@@ -1,0 +1,27 @@
+<svg class="art" viewBox="0 0 480 360" aria-hidden="true" focusable="false"><line x1="30" y1="300" x2="450" y2="300"/>
+    <line class="s" x1="46" y1="308" x2="434" y2="308"/>
+    <path class="a d" d="M322 112 C 350 88, 376 112, 404 90"/>
+    <path class="fa" d="M412 96 C 406 88 401 82 401 76 a11 11 0 0 1 22 0 c0 6 -5 12 -11 20 Z"/>
+    <circle class="p" cx="412" cy="76" r="3.5" stroke="none"/>
+    <path class="p" d="M46 300 V164 a43 13 0 0 1 86 0 V300 Z"/>
+    <path class="s" d="M46 164 a43 13 0 0 0 86 0"/>
+    <line class="s" x1="46" y1="186" x2="132" y2="186"/><line class="s" x1="46" y1="226" x2="132" y2="226"/>
+    <line class="s" x1="46" y1="266" x2="132" y2="266"/>
+    <line x1="120" y1="158" x2="120" y2="300"/><line class="s" x1="114" y1="164" x2="126" y2="164"/>
+    <line class="s" x1="114" y1="178" x2="126" y2="178"/><line class="s" x1="114" y1="192" x2="126" y2="192"/>
+    <path class="a" d="M132 170 H170 V190"/>
+    <circle class="fa" cx="170" cy="194" r="3.5"/>
+    <rect class="p" x="160" y="198" width="210" height="64" rx="30"/>
+    <rect class="af" x="176" y="222" width="178" height="12"/>
+    <line class="s" x1="228" y1="200" x2="228" y2="260"/><line class="s" x1="298" y1="200" x2="298" y2="260"/>
+    <path class="p" d="M372 208 H414 L436 238 V272 H372 Z"/>
+    <path class="af" d="M382 218 H408 L424 238 H382 Z"/>
+    <path class="a" d="M382 218 H408 L424 238 H382 Z"/>
+    <line x1="152" y1="272" x2="440" y2="272"/>
+    <circle class="p" cx="196" cy="282" r="17"/><circle cx="196" cy="282" r="5.5"/>
+    <circle class="p" cx="240" cy="282" r="17"/><circle cx="240" cy="282" r="5.5"/>
+    <circle class="p" cx="404" cy="282" r="17"/><circle cx="404" cy="282" r="5.5"/>
+    <rect class="p" x="172" y="58" width="150" height="84" rx="4"/>
+    <text x="188" y="80">LOADING ORDER</text>
+    <text class="n" x="188" y="106">LO-00030</text>
+    <text class="ta sm" x="188" y="126">30.2 t · SHORT 0.3%</text></svg>

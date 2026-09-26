@@ -64,6 +64,10 @@ i18n:
   strings:
     language.en: { en: English }
     language.fa: { fa: دری }
+    # The only document is the loading order, whose lines are tanker trips.
+    ui.lines:          { en: "Tankers on this order", fa: "تانکرهای این حواله" }
+    ui.line_count:     { en: "{count} trips", fa: "{count} سفر" }
+    ui.line_count_one: { en: "1 trip", fa: "۱ سفر" }
 
     "cash_accounts": { en: "Cash boxes", fa: "صندوق‌ها و حساب‌ها" }
     "cash_accounts.account_code": { en: "Ledger account", fa: "حساب دفتر کل" }
@@ -160,7 +164,6 @@ i18n:
     "depots.active": { fa: "فعال" }
     "depots.balance": { en: "We owe (USD)", fa: "قابل پرداخت (دالر)" }
     "depots.contact_person": { fa: "شخص تماس" }
-    "depots.is_default": { en: "Default", fa: "پیش‌فرض" }
     "depots.ledger_entries": { en: "Statement", fa: "صورت حساب" }
     "depots.loading_orders": { fa: "حواله‌های بارگیری" }
     "depots.location": { fa: "موقعیت" }
@@ -495,17 +498,17 @@ i18n:
     "copy.borrower_copy": { en: "Borrower copy", fa: "نسخه قرض‌گیرنده" }
     "copy.customer_copy": { en: "Customer copy", fa: "نسخه مشتری" }
     "copy.office_copy": { en: "Office copy", fa: "نسخه دفتر" }
-    "detail.Account": { fa: "حساب" }
-    "detail.Contact": { fa: "تماس" }
-    "detail.Credit": { fa: "اعتبار" }
-    "detail.Identity": { fa: "هویت" }
-    "detail.Loan": { fa: "قرضه" }
-    "detail.Money": { fa: "پول" }
-    "detail.Notes": { fa: "یادداشت" }
-    "detail.Ownership": { fa: "ملکیت" }
-    "detail.Papers": { fa: "اسناد" }
-    "detail.Repaid": { fa: "بازپرداخت" }
-    "detail.Tanker": { fa: "تانکر" }
+    "detail.Account": { en: "Account", fa: "حساب" }
+    "detail.Contact": { en: "Contact", fa: "تماس" }
+    "detail.Credit": { en: "Credit", fa: "اعتبار" }
+    "detail.Identity": { en: "Identity", fa: "هویت" }
+    "detail.Loan": { en: "Loan", fa: "قرضه" }
+    "detail.Money": { en: "Money", fa: "پول" }
+    "detail.Notes": { en: "Notes", fa: "یادداشت" }
+    "detail.Ownership": { en: "Ownership", fa: "ملکیت" }
+    "detail.Papers": { en: "Papers", fa: "اسناد" }
+    "detail.Repaid": { en: "Repaid", fa: "بازپرداخت" }
+    "detail.Tanker": { en: "Tanker", fa: "تانکر" }
     "nav.Fleet": { fa: "ناوگان" }
     "nav.Ledgers": { fa: "دفاتر حساب" }
     "nav.Loading": { fa: "بارگیری" }
@@ -597,8 +600,8 @@ i18n:
     "settings.phone": { fa: "شماره تماس" }
     "settings.receipt_note": { en: "Receipt note", fa: "یادداشت رسید" }
     "settings.tax_id": { en: "Tax ID (TIN)", fa: "نمبر تشخیصیه مالیاتی" }
-    "setup": { fa: "تنظیمات پایه" }
-    "setup.description": { fa: "دیپوها، نرخنامه، اسعار و صندوق‌ها - یک بار تنظیم می‌شوند و گاه‌گاهی تغییر می‌کنند." }
+    "setup": { en: "Setup", fa: "تنظیمات پایه" }
+    "setup.description": { en: "Depots, price history, currencies and cash boxes - set up once, touched now and then.", fa: "دیپوها، نرخنامه، اسعار و صندوق‌ها - یک بار تنظیم می‌شوند و گاه‌گاهی تغییر می‌کنند." }
     "sig.approved_by": { fa: "تایید کننده" }
     "sig.borrower": { fa: "قرض‌گیرنده" }
     "sig.customer": { fa: "مشتری" }
@@ -636,12 +639,12 @@ settings:
     app_name:      { type: string, default: "Aryana Petroleum" }
     legal_name:    { type: string, default: "Aryana Petroleum Trading Co." }
     logo:          { type: image, accept: [png, jpg, webp], max_size: 1MB }
-    address:       { type: text, default: "Herat - Islam Qala road, Herat, Afghanistan" }
+    address:       { type: text, default: "هرات، سرک اسلام قلعه، افغانستان" }
     phone:         { type: string, default: "+93 700 000 000" }
     email:         { type: string }
     tax_id:        { type: string }
-    order_terms:   { type: text, default: "Valid for loading until the date shown. Quantities are measured at the depot; shortage in transit beyond tolerance is charged to the carrier." }
-    receipt_note:  { type: text, default: "Thank you. Keep this receipt for your records." }
+    order_terms:   { type: text, default: "این حواله تا تاریخ ذکر شده برای بارگیری معتبر است. مقدار در دیپو اندازه می‌شود؛ کمبود در راه بیشتر از حد مجاز از کرایه‌کش کسر می‌گردد." }
+    receipt_note:  { type: text, default: "تشکر. این رسید را نزد خود نگه دارید." }
 
 auth:
   table: users
@@ -1020,7 +1023,6 @@ tables:
       contact_person:  { type: string }
       phone:           { type: string }
       opening_balance: { type: decimal, default: 0 }
-      is_default:      { type: boolean, default: false }
       active:          { type: boolean, default: true }
       note:            { type: text }
     relations:
@@ -1058,7 +1060,6 @@ tables:
       icon: building-factory-2
       color: gray
       label: name
-      default: is_default
       list: [name, location, contact_person, phone, order_count, balance, active]
       search: [name, location, contact_person, phone]
       sort: name
@@ -1620,8 +1621,8 @@ tables:
       billed_usd:       { expr: "round((status == 'unloaded' || status == 'closed' ? delivered_qty : loaded_qty) * loading_order.unit_price / loading_order.exchange_rate, 2)", type: decimal }
       cost_usd:         { expr: "round(loaded_qty * loading_order.unit_cost, 2)", type: decimal }
       freight_usd:      { expr: "status == 'unloaded' || status == 'closed' ? round(loaded_qty * freight_rate, 2) : 0", type: decimal }
-      excess_loss_qty:  { expr: "(status == 'unloaded' || status == 'closed') && loaded_qty - delivered_qty > loaded_qty * allowance_percent / 100.0 ? loaded_qty - delivered_qty - loaded_qty * allowance_percent / 100.0 : 0", type: decimal }
-      shortage_charge_usd: { expr: "(status == 'unloaded' || status == 'closed') && loaded_qty - delivered_qty > loaded_qty * allowance_percent / 100.0 ? round((loaded_qty - delivered_qty - loaded_qty * allowance_percent / 100.0) * loading_order.unit_price / loading_order.exchange_rate, 2) : 0", type: decimal }
+      excess_loss_qty:  { expr: "(status == 'unloaded' || status == 'closed') && round(loaded_qty - delivered_qty - loaded_qty * allowance_percent / 100.0, 4) > 0 ? round(loaded_qty - delivered_qty - loaded_qty * allowance_percent / 100.0, 4) : 0", type: decimal }
+      shortage_charge_usd: { expr: "(status == 'unloaded' || status == 'closed') && round(loaded_qty - delivered_qty - loaded_qty * allowance_percent / 100.0, 4) > 0 ? round((loaded_qty - delivered_qty - loaded_qty * allowance_percent / 100.0) * loading_order.unit_price / loading_order.exchange_rate, 2) : 0", type: decimal }
       days_on_road:     { expr: "load_date == null ? 0 : days_between(load_date, coalesce(unload_date, today()))", type: int }
     workflow:
       field: status
@@ -1725,7 +1726,7 @@ tables:
           lines:
             - { account: "5100", debit:  "round(new.loaded_qty * new.freight_rate, 2)" }
             - { account: "2000", credit: "round(new.loaded_qty * new.freight_rate, 2)" }
-        - when: "new.status == 'unloaded' && old.status != 'unloaded' && tanker.ownership == 'hired' && new.loaded_qty - new.delivered_qty > new.loaded_qty * new.allowance_percent / 100.0"
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && tanker.ownership == 'hired' && round((new.loaded_qty - new.delivered_qty - new.loaded_qty * new.allowance_percent / 100.0) * loading_order.unit_price / loading_order.exchange_rate, 2) > 0"
           do: insert
           table: owner_ledger
           set:
@@ -1736,7 +1737,7 @@ tables:
             memo:            "concat('Shortage beyond tolerance ', tanker.plate_no, ' - ', round(new.loaded_qty - new.delivered_qty - new.loaded_qty * new.allowance_percent / 100.0, 3))"
             debit:           "round((new.loaded_qty - new.delivered_qty - new.loaded_qty * new.allowance_percent / 100.0) * loading_order.unit_price / loading_order.exchange_rate, 2)"
             credit:          "0"
-        - when: "new.status == 'unloaded' && old.status != 'unloaded' && tanker.ownership == 'hired' && new.loaded_qty - new.delivered_qty > new.loaded_qty * new.allowance_percent / 100.0"
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && tanker.ownership == 'hired' && round((new.loaded_qty - new.delivered_qty - new.loaded_qty * new.allowance_percent / 100.0) * loading_order.unit_price / loading_order.exchange_rate, 2) > 0"
           do: post
           memo: "concat('Trip ', new.trip_no, ' - shortage charged to ', tanker.plate_no)"
           lines:
@@ -2436,7 +2437,7 @@ reports:
       - { label: Trips,     expr: "count()" }
       - { label: Loaded,    expr: "sum(loaded_qty)" }
       - { label: Sales USD, expr: "sum(billed_usd)" }
-    chart: { type: bar, x: bucket, y: [Loaded] }
+    chart: { type: bar, x: bucket, y: [Trips] }
 
   monthly_loading:
     title: Monthly loading report
@@ -2454,7 +2455,7 @@ reports:
       - { label: Loaded,    expr: "sum(loaded_qty)" }
       - { label: Delivered, expr: "sum(delivered_qty)" }
       - { label: Sales USD, expr: "sum(billed_usd)" }
-    chart: { type: bar, x: bucket, y: [Loaded] }
+    chart: { type: bar, x: bucket, y: [Sales USD] }
 
   sales_by_product:
     title: Sales by product
@@ -2505,7 +2506,7 @@ reports:
     metrics:
       - { label: Trips,  expr: "count()" }
       - { label: Loaded, expr: "sum(loaded_qty)" }
-    chart: { type: bar, x: bucket, y: [Loaded] }
+    chart: { type: bar, x: bucket, y: [Trips] }
 
   customer_balances:
     title: Customer balances (receivables)
@@ -2810,8 +2811,8 @@ guide:
           pages: [loading_orders, trips]
           roles: [depot_staff]
           steps:
-            - en: "Open the order and press **Add line** under the tankers."
-              fa: "حواله را باز کنید و زیر جدول تانکرها **افزودن قلم** را بزنید."
+            - en: "Open the order and press **Add line** under **Tankers on this order**."
+              fa: "حواله را باز کنید و زیر **تانکرهای این حواله** دکمه **افزودن قلم** را بزنید."
             - en: "Pick the **Tanker**. Its freight rate is filled in, and the tanker's own driver is taken when you leave **Driver** empty."
               fa: "**تانکر** را انتخاب کنید. نرخ کرایه آن پر می‌شود و اگر **دریور** را خالی بگذارید دریور مقرر همان تانکر گرفته می‌شود."
             - en: "Type the **Planned** quantity, the **Driver allowance** and, if it differs, the **Shortage tolerance %**, then **Save**."
