@@ -146,6 +146,9 @@ export default function LoansDetail() {
         icon={<IconCoins size={22} stroke={1.7} />}
         actions={
           <>
+            <Button component="a" href={`/loans/${id}/print`} target="_blank" variant="default" leftSection={<IconPrinter size={16} />}>
+              {t('ui.print', 'Print')}
+            </Button>
             {canUpdate && (
               <Button component={Link} to={`/loans/${id}/edit`} leftSection={<IconEdit size={16} />}>
                 {t('ui.edit', 'Edit')}

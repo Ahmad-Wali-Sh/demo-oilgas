@@ -273,7 +273,7 @@ const REPORTS = {
       { key: "amount_usd", label: "Amount USD", kind: "decimal" },
     ],
     sql: `
-      SELECT to_char(CAST(expenses.expense_date AS DATE), 'YYYY-MM') AS bucket,
+      SELECT jalali_period(expenses.expense_date, 'month') AS bucket,
              expenses.category AS split,
              SUM((ROUND(CAST((CAST(expenses.amount AS DOUBLE PRECISION) / COALESCE(expenses.exchange_rate, 1)) AS NUMERIC), 2))) AS amount_usd
       FROM expenses
@@ -408,7 +408,7 @@ const REPORTS = {
       { key: "sales_usd", label: "Sales USD", kind: "decimal" },
     ],
     sql: `
-      SELECT to_char(CAST(trips.load_date AS DATE), 'YYYY-MM') AS bucket,
+      SELECT jalali_period(trips.load_date, 'month') AS bucket,
              (SELECT products.name FROM products WHERE products.id = (SELECT loading_orders.product_id FROM loading_orders WHERE loading_orders.id = trips.loading_order_id)) AS split,
              COUNT(*) AS trips,
              SUM(trips.loaded_qty) AS loaded,
@@ -594,7 +594,7 @@ const REPORTS = {
       { key: "margin_usd", label: "Margin USD", kind: "decimal" },
     ],
     sql: `
-      SELECT to_char(CAST(trips.load_date AS DATE), 'YYYY-MM') AS bucket,
+      SELECT jalali_period(trips.load_date, 'month') AS bucket,
              SUM((ROUND(CAST((CAST(((CASE WHEN (((CASE ((((CASE (trips.status = 'unloaded') WHEN TRUE THEN 1 WHEN FALSE THEN 0 END)) <> 0) OR (((CASE (trips.status = 'closed') WHEN TRUE THEN 1 WHEN FALSE THEN 0 END)) <> 0)) WHEN TRUE THEN 1 WHEN FALSE THEN 0 END)) <> 0) THEN trips.delivered_qty ELSE trips.loaded_qty END) * (SELECT loading_orders.unit_price FROM loading_orders WHERE loading_orders.id = trips.loading_order_id)) AS DOUBLE PRECISION) / (SELECT loading_orders.exchange_rate FROM loading_orders WHERE loading_orders.id = trips.loading_order_id)) AS NUMERIC), 2))) AS sales_usd,
              SUM((ROUND(CAST((trips.loaded_qty * (SELECT loading_orders.unit_cost FROM loading_orders WHERE loading_orders.id = trips.loading_order_id)) AS NUMERIC), 2))) AS cost_usd,
              SUM(((CASE WHEN (((CASE ((((CASE (trips.status = 'unloaded') WHEN TRUE THEN 1 WHEN FALSE THEN 0 END)) <> 0) OR (((CASE (trips.status = 'closed') WHEN TRUE THEN 1 WHEN FALSE THEN 0 END)) <> 0)) WHEN TRUE THEN 1 WHEN FALSE THEN 0 END)) <> 0) THEN ROUND(CAST((trips.loaded_qty * trips.freight_rate) AS NUMERIC), 2) ELSE 0 END))) AS freight_usd,

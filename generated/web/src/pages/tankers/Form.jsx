@@ -1045,7 +1045,7 @@ function TripsSection({ parentId }) {
               (rows ?? []).map((row) => (
                 <Table.Tr key={row.id}>
                   <Table.Td className={ false ? 'numeric-cell' : undefined}>
-                    {formatValue(row["trip_no"], "sequence")}
+                    {formatValue(row["trip_no"], "string")}
                   </Table.Td>
                   <Table.Td className={ false ? 'numeric-cell' : undefined}>
                     {formatValue(row["loading_order_label"], "string")}

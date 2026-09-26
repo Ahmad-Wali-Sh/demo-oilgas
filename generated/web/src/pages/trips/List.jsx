@@ -48,10 +48,10 @@ const COLUMNS = [
     // text the schema produced, used when there is no translation.
     labelKey: "trips.trip_no",
     label: "Trip No",
-    kind: "sequence",
+    kind: "string",
     numeric: false,
     isLink: true,
-    fit: "nowrap",
+    fit: "name",
   },
   {
     key: "loading_order_label",

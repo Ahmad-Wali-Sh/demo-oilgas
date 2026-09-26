@@ -163,6 +163,59 @@ const db = {
 
 const DB_PATH = null;
 
+// jalali_period(iso, unit) -> "1403-05" or "1403", for GROUP BY - the same
+// arithmetic jalaali-js does, as a PostgreSQL function, because a Jalali
+// month has to be grouped where the grouping happens. Re-created on every
+// start, so an installation always has the current definition.
+const JALALI_PERIOD = `
+CREATE OR REPLACE FUNCTION jalali_period(iso text, unit text) RETURNS text AS $$
+DECLARE
+  breaks int[] := ARRAY[-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+  d date; gy int; gm int; gd int; jy int; jm int; k int;
+  jdn int; jdn1f int; leapj int; jp int; jmb int; jump int := 0; n int; leapg int; march int; leap int; i int;
+BEGIN
+  IF iso IS NULL OR iso = '' THEN RETURN NULL; END IF;
+  d := CAST(substr(iso, 1, 10) AS date);
+  gy := EXTRACT(YEAR FROM d); gm := EXTRACT(MONTH FROM d); gd := EXTRACT(DAY FROM d);
+  jdn := ((gy + (gm - 8) / 6 + 100100) * 1461) / 4 + (153 * ((gm + 9) % 12) + 2) / 5 + gd - 34840408;
+  jdn := jdn - (((gy + 100100 + (gm - 8) / 6) / 100) * 3) / 4 + 752;
+  jy := gy - 621;
+  leapj := -14; jp := breaks[1];
+  FOR i IN 2..array_length(breaks, 1) LOOP
+    jmb := breaks[i]; jump := jmb - jp;
+    EXIT WHEN jy < jmb;
+    leapj := leapj + (jump / 33) * 8 + ((jump % 33) / 4);
+    jp := jmb;
+  END LOOP;
+  n := jy - jp;
+  leapj := leapj + (n / 33) * 8 + (((n % 33) + 3) / 4);
+  IF (jump % 33) = 4 AND jump - n = 4 THEN leapj := leapj + 1; END IF;
+  leapg := (gy / 4) - (((gy / 100) + 1) * 3) / 4 - 150;
+  march := 20 + leapj - leapg;
+  IF jump - n < 6 THEN n := n - jump + ((jump + 4) / 33) * 33; END IF;
+  leap := (((n + 1) % 33) - 1) % 4;
+  IF leap = -1 THEN leap := 4; END IF;
+  jdn1f := ((gy + (3 - 8) / 6 + 100100) * 1461) / 4 + (153 * ((3 + 9) % 12) + 2) / 5 + march - 34840408;
+  jdn1f := jdn1f - (((gy + 100100 + (3 - 8) / 6) / 100) * 3) / 4 + 752;
+  k := jdn - jdn1f;
+  IF k >= 0 THEN
+    IF k <= 185 THEN
+      jm := 1 + k / 31;
+    ELSE
+      k := k - 186;
+      jm := 7 + k / 30;
+    END IF;
+  ELSE
+    jy := jy - 1;
+    k := k + 179;
+    IF leap = 1 THEN k := k + 1; END IF;
+    jm := 7 + k / 30;
+  END IF;
+  IF unit = 'year' THEN RETURN jy::text; END IF;
+  RETURN jy::text || '-' || lpad(jm::text, 2, '0');
+END
+$$ LANGUAGE plpgsql IMMUTABLE;`;
+
 
 // Migrations, in order, each in its own transaction. PostgreSQL's DDL is
 // transactional, so a migration that fails part-way leaves nothing behind.
@@ -173,6 +226,7 @@ async function runMigrations() {
       applied_at TEXT NOT NULL DEFAULT (to_char(LOCALTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS'))
     )
   `);
+  await pool.query(JALALI_PERIOD);
 
   const dir = path.join(__dirname, 'migrations');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();

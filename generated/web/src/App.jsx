@@ -21,12 +21,14 @@ import {
   useMantineColorScheme,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconArrowsExchange, IconBook, IconBuildingFactory2, IconCalculator, IconCash, IconCashBanknote, IconChartBar, IconChevronRight, IconCoins, IconCurrencyDollar, IconDashboard, IconDatabase, IconDroplet, IconFileAnalytics, IconFileCertificate, IconFileDescription, IconFileInvoice, IconGasStation, IconHistory, IconIdBadge2, IconLayoutSidebar, IconLayoutSidebarRight, IconLogout, IconMoon, IconPigMoney, IconReceipt2, IconRoute, IconSearch, IconSettings, IconSun, IconTag, IconTruck, IconUserCircle, IconUserStar, IconUsers, IconWallet } from '@tabler/icons-react';
+import { IconArrowsExchange, IconBook, IconBuildingFactory2, IconCalculator, IconCalendar, IconCash, IconCashBanknote, IconChartBar, IconChevronRight, IconCoins, IconCurrencyDollar, IconDashboard, IconDatabase, IconDroplet, IconFileAnalytics, IconFileCertificate, IconFileDescription, IconFileInvoice, IconGasStation, IconHistory, IconIdBadge2, IconLanguage, IconLayoutSidebar, IconLayoutSidebarRight, IconLogout, IconMoon, IconPigMoney, IconReceipt2, IconRoute, IconSearch, IconSettings, IconSun, IconTag, IconTruck, IconUserCircle, IconUserStar, IconUsers, IconWallet } from '@tabler/icons-react';
 import CommandPalette from './components/CommandPalette.jsx';
 import NotificationBell from './components/NotificationBell.jsx';
 import NotificationsPage from './pages/Notifications.jsx';
+import { GuideButton } from './components/Guide.jsx';
 import { accentVars, styleTokens } from './theme.js';
 import { LANGUAGES, useLanguage, useT } from './i18n.jsx';
+import { setPref, usePrefs } from './prefs.js';
 import { useSettings, logoUrl } from './hooks/useSettings.js';
 // Always: even a schema with no settings: block has preferences to
 // offer, and one with auth has a profile and a password. "Settings" as a
@@ -193,6 +195,7 @@ const NAV_SECTIONS = [
       { path: "/audit", label: "Audit log", labelKey: "ui.audit", table: "", area: "audit", color: "brand", Icon: IconHistory },
       { path: "/settings", label: "Settings", labelKey: "ui.settings", table: "", color: "brand", Icon: IconSettings },
       { path: "/settings/users", label: "Users", labelKey: "ui.users", table: "users", color: "brand", Icon: IconUsers },
+      { path: "/settings/guide", label: "Guide", labelKey: "ui.guide", table: "", color: "brand", Icon: IconBook },
     ],
   },
 ];
@@ -350,6 +353,38 @@ function Brand() {
 }
 // Home is the dashboard when the schema declares one.
 const Home = Dashboard;
+// Solar Hijri or Gregorian, for everything on the screen at once.
+//
+// It writes the same preference the Preferences page does, and it is
+// here as well because the calendar is not a thing somebody sets once:
+// it is a thing they change halfway through reading a supplier's bill.
+// What is STORED never moves - the database holds ISO Gregorian either
+// way - so this is a change of writing, not of meaning.
+function CalendarToggle() {
+  const prefs = usePrefs();
+  const t = useT();
+  const jalali = prefs.calendar === 'jalali';
+
+  return (
+    <Tooltip label={`${t('ui.calendar', 'Calendar')}: ${jalali ? t('ui.calendar_jalali', 'Solar Hijri') : t('ui.calendar_gregorian', 'Gregorian')}`}>
+      <UnstyledButton
+        aria-label={t('ui.calendar', 'Calendar')}
+        px="xs"
+        py={4}
+        onClick={() => setPref('calendar', jalali ? 'gregorian' : 'jalali')}
+      >
+        <Group gap={6} wrap="nowrap">
+          <IconCalendar size={16} stroke={1.6} />
+          {/* The name on wider screens; a phone's header has no room for
+              it, and the tooltip still says it. */}
+          <Text size="sm" fw={600} visibleFrom="sm">
+            {jalali ? t('ui.calendar_jalali', 'Solar Hijri') : t('ui.calendar_gregorian', 'Gregorian')}
+          </Text>
+        </Group>
+      </UnstyledButton>
+    </Tooltip>
+  );
+}
 // Offered only when the application actually has more than one language;
 // a picker with one entry is a control that does nothing.
 function LanguageMenu() {
@@ -363,6 +398,7 @@ function LanguageMenu() {
         <Tooltip label={t('ui.language', 'Language')}>
           <UnstyledButton aria-label={t('ui.language', 'Language')} px="xs" py={4}>
             <Group gap={6} wrap="nowrap">
+              <IconLanguage size={16} stroke={1.6} />
               <Text size="sm" fw={600} tt="uppercase">
                 {lang}
               </Text>
@@ -469,6 +505,9 @@ function UserMenu({ user, onLogout }) {
         </Menu.Item>
         <Menu.Item component={Link} to="/settings" leftSection={<IconSettings size={16} />}>
           {t('ui.settings', 'Settings')}
+        </Menu.Item>
+        <Menu.Item component={Link} to="/settings/guide" leftSection={<IconBook size={16} />}>
+          {t('ui.guide', 'Guide')}
         </Menu.Item>
         <Menu.Item component={Link} to="/settings/users" leftSection={<IconUsers size={16} />}>
           {t('ui.users', 'Users')}
@@ -586,7 +625,14 @@ function Shell() {
 
           <Group gap={4} wrap="nowrap">
             <SearchTrigger onOpen={palette.open} />
+            <GuideButton />
             <NotificationBell t={t} />
+            {/* Wider screens only: a phone header has room for the
+                everyday controls, and both of these are in
+                Settings > Preferences. */}
+            <Box visibleFrom="sm">
+              <CalendarToggle />
+            </Box>
             <LanguageMenu />
             <Box visibleFrom="sm">
               <ColorSchemeToggle />

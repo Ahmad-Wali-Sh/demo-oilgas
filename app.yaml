@@ -53,6 +53,583 @@ theme:
   font: inter
   font_arabic: vazirmatn
 
+i18n:
+  default: fa
+  languages: [en, fa]
+  rtl: [fa]
+  # Solar Hijri with the Afghan month names, and Gregorian for whoever
+  # prefers it (Settings > Preferences).
+  calendar: both
+  jalali_names: afghan
+  strings:
+    language.en: { en: English }
+    language.fa: { fa: دری }
+
+    "cash_accounts": { en: "Cash boxes", fa: "صندوق‌ها و حساب‌ها" }
+    "cash_accounts.account_code": { en: "Ledger account", fa: "حساب دفتر کل" }
+    "cash_accounts.active": { fa: "فعال" }
+    "cash_accounts.balance": { en: "Balance (box currency)", fa: "بیلانس (به ارز صندوق)" }
+    "cash_accounts.balance_usd": { en: "Balance (USD)", fa: "بیلانس (دالر)" }
+    "cash_accounts.currency": { fa: "ارز" }
+    "cash_accounts.entries": { fa: "دفتر صندوق" }
+    "cash_accounts.is_default": { en: "Default", fa: "پیش‌فرض" }
+    "cash_accounts.kind": { fa: "نوع" }
+    "cash_accounts.kind.bank": { en: "Bank", fa: "بانک" }
+    "cash_accounts.kind.cash": { en: "Cash", fa: "نقد" }
+    "cash_accounts.kind.hawala": { en: "Hawala / exchanger", fa: "حواله / صرافی" }
+    "cash_accounts.name": { fa: "نام صندوق" }
+    "cash_accounts.note": { fa: "یادداشت" }
+    "cash_accounts.opening_balance": { en: "Opening balance (box currency)", fa: "بیلانس افتتاحیه (به ارز صندوق)" }
+    "cash_book": { en: "Cash book", fa: "دفتر صندوق" }
+    "cash_book.amount_usd": { en: "Amount (USD)", fa: "مبلغ (دالر)" }
+    "cash_book.cash_account": { en: "Cash box", fa: "صندوق" }
+    "cash_book.cash_in": { en: "In (box currency)", fa: "دریافت (به ارز صندوق)" }
+    "cash_book.cash_out": { en: "Out (box currency)", fa: "پرداخت (به ارز صندوق)" }
+    "cash_book.description": { fa: "شرح" }
+    "cash_book.doc_no": { en: "Document no.", fa: "نمبر سند" }
+    "cash_book.doc_type": { en: "Entry type", fa: "نوع ثبت" }
+    "cash_book.doc_type.adjustment": { en: "Adjustment", fa: "اصلاح" }
+    "cash_book.doc_type.cancellation": { en: "Cancellation", fa: "لغو" }
+    "cash_book.doc_type.expense": { en: "Expense", fa: "مصرف" }
+    "cash_book.doc_type.loan": { en: "Loan", fa: "قرضه" }
+    "cash_book.doc_type.payment": { en: "Payment", fa: "پرداخت" }
+    "cash_book.doc_type.receipt": { en: "Receipt", fa: "دریافت" }
+    "cash_book.doc_type.repayment": { en: "Loan repayment", fa: "بازپرداخت قرضه" }
+    "cash_book.entry_date": { en: "Date", fa: "تاریخ" }
+    "cash_book.net_amount": { en: "Net (box currency)", fa: "خالص (به ارز صندوق)" }
+    "currency_rates": { en: "Currencies", fa: "اسعار" }
+    "currency_rates.code": { fa: "کد ارز" }
+    "currency_rates.history": { en: "Rate history", fa: "تاریخچه نرخ" }
+    "currency_rates.is_base": { en: "Base currency", fa: "ارز اصلی" }
+    "currency_rates.is_default": { en: "Default", fa: "پیش‌فرض" }
+    "currency_rates.name": { fa: "نام ارز" }
+    "currency_rates.per_usd": { en: "Rate (per 1 USD)", fa: "نرخ (در برابر ۱ دالر)" }
+    "currency_rates.rate_date": { en: "Date", fa: "تاریخ" }
+    "customer_ledger": { en: "Customer statements", fa: "صورت حساب مشتریان" }
+    "customer_ledger.credit": { en: "Credit (USD)", fa: "بستانکار (دالر)" }
+    "customer_ledger.customer": { fa: "مشتری" }
+    "customer_ledger.debit": { en: "Debit (USD)", fa: "بدهکار (دالر)" }
+    "customer_ledger.doc_no": { en: "Document no.", fa: "نمبر سند" }
+    "customer_ledger.doc_type": { en: "Entry type", fa: "نوع ثبت" }
+    "customer_ledger.doc_type.adjustment": { en: "Adjustment", fa: "اصلاح" }
+    "customer_ledger.doc_type.cancellation": { en: "Cancellation", fa: "لغو" }
+    "customer_ledger.doc_type.loading": { en: "Loading", fa: "بارگیری" }
+    "customer_ledger.doc_type.opening": { en: "Opening", fa: "افتتاحیه" }
+    "customer_ledger.doc_type.payment": { en: "Payment", fa: "رسید / پرداخت" }
+    "customer_ledger.doc_type.shortage": { en: "Shortage / excess", fa: "کمبود / اضافه" }
+    "customer_ledger.entry_date": { en: "Date", fa: "تاریخ" }
+    "customer_ledger.memo": { fa: "شرح" }
+    "customer_ledger.net_amount": { en: "Net (USD)", fa: "خالص (دالر)" }
+    "customers": { en: "Customers", fa: "مشتریان" }
+    "customers.active": { fa: "فعال" }
+    "customers.address": { fa: "آدرس" }
+    "customers.balance": { en: "Balance owed to us (USD)", fa: "بیلانس قابل دریافت (دالر)" }
+    "customers.code": { fa: "کد" }
+    "customers.company": { fa: "شرکت" }
+    "customers.credit_left": { en: "Credit left (USD)", fa: "اعتبار باقی (دالر)" }
+    "customers.credit_limit": { en: "Credit limit (USD)", fa: "سقف اعتبار (دالر)" }
+    "customers.customer_type": { fa: "نوع مشتری" }
+    "customers.customer_type.broker": { en: "Broker", fa: "دلال" }
+    "customers.customer_type.buyer": { en: "Buyer", fa: "خریدار" }
+    "customers.customer_type.company": { en: "Company", fa: "شرکت" }
+    "customers.ledger_entries": { en: "Statement", fa: "صورت حساب" }
+    "customers.loading_orders": { fa: "حواله‌های بارگیری" }
+    "customers.loans": { fa: "قرضه‌ها" }
+    "customers.name": { fa: "نام مشتری" }
+    "customers.notes": { fa: "یادداشت" }
+    "customers.opening_balance": { en: "Opening balance (USD)", fa: "بیلانس افتتاحیه (دالر)" }
+    "customers.order_count": { en: "Orders", fa: "حواله‌ها" }
+    "customers.over_limit": { en: "Over limit", fa: "بیش از سقف" }
+    "customers.phone": { fa: "شماره تماس" }
+    "customers.tax_id": { en: "Tax ID (TIN)", fa: "نمبر تشخیصیه مالیاتی" }
+    "depot_ledger": { en: "Depot accounts", fa: "حساب دیپوها" }
+    "depot_ledger.credit": { en: "Credit (USD)", fa: "بستانکار (دالر)" }
+    "depot_ledger.debit": { en: "Debit (USD)", fa: "بدهکار (دالر)" }
+    "depot_ledger.depot": { fa: "دیپو" }
+    "depot_ledger.doc_no": { en: "Document no.", fa: "نمبر سند" }
+    "depot_ledger.doc_type": { en: "Entry type", fa: "نوع ثبت" }
+    "depot_ledger.doc_type.adjustment": { en: "Adjustment", fa: "اصلاح" }
+    "depot_ledger.doc_type.cancellation": { en: "Cancellation", fa: "لغو" }
+    "depot_ledger.doc_type.loading": { en: "Loading", fa: "بارگیری" }
+    "depot_ledger.doc_type.opening": { en: "Opening", fa: "افتتاحیه" }
+    "depot_ledger.doc_type.payment": { en: "Payment", fa: "پرداخت" }
+    "depot_ledger.entry_date": { en: "Date", fa: "تاریخ" }
+    "depot_ledger.memo": { fa: "شرح" }
+    "depot_ledger.net_amount": { en: "Net (USD)", fa: "خالص (دالر)" }
+    "depots": { en: "Depots", fa: "دیپوها" }
+    "depots.active": { fa: "فعال" }
+    "depots.balance": { en: "We owe (USD)", fa: "قابل پرداخت (دالر)" }
+    "depots.contact_person": { fa: "شخص تماس" }
+    "depots.is_default": { en: "Default", fa: "پیش‌فرض" }
+    "depots.ledger_entries": { en: "Statement", fa: "صورت حساب" }
+    "depots.loading_orders": { fa: "حواله‌های بارگیری" }
+    "depots.location": { fa: "موقعیت" }
+    "depots.name": { fa: "نام دیپو" }
+    "depots.note": { fa: "یادداشت" }
+    "depots.opening_balance": { en: "Opening balance owed (USD)", fa: "بیلانس افتتاحیه قابل پرداخت (دالر)" }
+    "depots.order_count": { en: "Orders", fa: "حواله‌ها" }
+    "depots.phone": { fa: "شماره تماس" }
+    "driver_ledger": { en: "Driver accounts", fa: "حساب دریوران" }
+    "driver_ledger.credit": { en: "Credit (USD)", fa: "بستانکار (دالر)" }
+    "driver_ledger.debit": { en: "Debit (USD)", fa: "بدهکار (دالر)" }
+    "driver_ledger.doc_no": { en: "Document no.", fa: "نمبر سند" }
+    "driver_ledger.doc_type": { en: "Entry type", fa: "نوع ثبت" }
+    "driver_ledger.doc_type.adjustment": { en: "Adjustment", fa: "اصلاح" }
+    "driver_ledger.doc_type.advance": { en: "Advance", fa: "پیش‌پرداخت" }
+    "driver_ledger.doc_type.allowance": { en: "Trip allowance", fa: "حق‌السفر" }
+    "driver_ledger.doc_type.cancellation": { en: "Cancellation", fa: "لغو" }
+    "driver_ledger.doc_type.opening": { en: "Opening", fa: "افتتاحیه" }
+    "driver_ledger.doc_type.payment": { en: "Payment", fa: "پرداخت" }
+    "driver_ledger.driver": { fa: "دریور" }
+    "driver_ledger.entry_date": { en: "Date", fa: "تاریخ" }
+    "driver_ledger.memo": { fa: "شرح" }
+    "driver_ledger.net_amount": { en: "Net (USD)", fa: "خالص (دالر)" }
+    "drivers": { en: "Drivers", fa: "دریوران" }
+    "drivers.active": { fa: "فعال" }
+    "drivers.balance": { en: "We owe (USD)", fa: "قابل پرداخت (دالر)" }
+    "drivers.id_no": { en: "ID (tazkira) no.", fa: "نمبر تذکره" }
+    "drivers.ledger_entries": { en: "Statement", fa: "صورت حساب" }
+    "drivers.license_days_left": { en: "Licence days left", fa: "روزهای باقی لایسنس" }
+    "drivers.license_expiring": { en: "Licence expiring", fa: "لایسنس رو به ختم" }
+    "drivers.license_expiry": { en: "Licence expiry", fa: "تاریخ ختم لایسنس" }
+    "drivers.license_no": { en: "Licence no.", fa: "نمبر لایسنس" }
+    "drivers.name": { fa: "نام" }
+    "drivers.notes": { fa: "یادداشت" }
+    "drivers.phone": { fa: "شماره تماس" }
+    "drivers.tankers": { en: "Assigned tanker", fa: "تانکر مقرر" }
+    "drivers.trip_count": { en: "Trips", fa: "سفرها" }
+    "drivers.trips": { en: "Trip history", fa: "تاریخچه سفرها" }
+    "expenses": { en: "Expenses", fa: "مصارف" }
+    "expenses.amount": { en: "Amount (box currency)", fa: "مبلغ (به ارز صندوق)" }
+    "expenses.amount_usd": { en: "Amount (USD)", fa: "مبلغ (دالر)" }
+    "expenses.cash_account": { en: "Cash box", fa: "صندوق" }
+    "expenses.category": { fa: "نوع مصرف" }
+    "expenses.category.driver_advance": { en: "Driver advance", fa: "پیش‌پرداخت دریور" }
+    "expenses.category.fuel": { en: "Tanker fuel", fa: "تیل تانکر" }
+    "expenses.category.other": { en: "Other", fa: "دیگر" }
+    "expenses.category.rent": { en: "Rent", fa: "کرایه دفتر" }
+    "expenses.category.repair": { en: "Repair / tyres", fa: "ترمیم / تایر" }
+    "expenses.category.salaries": { en: "Salaries", fa: "معاشات" }
+    "expenses.category.tolls": { en: "Tolls / customs", fa: "محصول راه / گمرک" }
+    "expenses.currency": { fa: "ارز" }
+    "expenses.description": { fa: "شرح" }
+    "expenses.driver": { fa: "دریور" }
+    "expenses.exchange_rate": { en: "Rate (per 1 USD)", fa: "نرخ (در برابر ۱ دالر)" }
+    "expenses.expense_date": { en: "Date", fa: "تاریخ" }
+    "expenses.expense_no": { en: "Expense no.", fa: "نمبر مصرف" }
+    "expenses.reference": { fa: "مرجع / نمبر حواله" }
+    "expenses.status": { fa: "وضعیت" }
+    "expenses.status.cancelled": { en: "Cancelled", fa: "لغو شده" }
+    "expenses.status.posted": { en: "Posted", fa: "ثبت شده" }
+    "expenses.tanker": { fa: "تانکر" }
+    "expenses.trip": { fa: "سفر" }
+    "loading_orders": { en: "Loading orders", fa: "حواله‌های بارگیری" }
+    "loading_orders.billed_usd": { en: "Billed (USD)", fa: "مبلغ حساب‌شده (دالر)" }
+    "loading_orders.currency": { fa: "ارز" }
+    "loading_orders.customer": { fa: "مشتری" }
+    "loading_orders.customer_ref": { en: "Customer reference", fa: "مرجع مشتری" }
+    "loading_orders.delivered_qty": { en: "Delivered", fa: "مقدار تحویل‌شده" }
+    "loading_orders.depot": { fa: "دیپو" }
+    "loading_orders.destination": { fa: "مقصد" }
+    "loading_orders.exchange_rate": { en: "Rate (per 1 USD)", fa: "نرخ (در برابر ۱ دالر)" }
+    "loading_orders.is_expired": { en: "Expired", fa: "ختم شده" }
+    "loading_orders.loaded_percent": { en: "Loaded %", fa: "بارگیری شده ٪" }
+    "loading_orders.loaded_qty": { en: "Loaded", fa: "مقدار بارگیری‌شده" }
+    "loading_orders.note": { fa: "یادداشت" }
+    "loading_orders.open_trips": { en: "Open trips", fa: "سفرهای باز" }
+    "loading_orders.order_date": { en: "Order date", fa: "تاریخ حواله" }
+    "loading_orders.order_no": { en: "Order no.", fa: "نمبر حواله" }
+    "loading_orders.planned_qty": { en: "Planned on tankers", fa: "پلان‌شده بر تانکرها" }
+    "loading_orders.print.confirmation": { en: "Sale confirmation", fa: "تاییدیه فروش" }
+    "loading_orders.print.loading_order": { en: "Loading order", fa: "حواله بارگیری" }
+    "loading_orders.product": { fa: "محصول" }
+    "loading_orders.quantity": { fa: "مقدار" }
+    "loading_orders.remaining_qty": { en: "Remaining", fa: "مقدار باقی" }
+    "loading_orders.shortage_qty": { en: "Shortage", fa: "کمبود" }
+    "loading_orders.status": { fa: "وضعیت" }
+    "loading_orders.status.cancelled": { en: "Cancelled", fa: "لغو شده" }
+    "loading_orders.status.closed": { en: "Closed", fa: "بسته شده" }
+    "loading_orders.status.issued": { en: "Issued", fa: "صادر شده" }
+    "loading_orders.title": { en: "Order", fa: "حواله" }
+    "loading_orders.total_amount": { en: "Total (order currency)", fa: "مجموع (به ارز حواله)" }
+    "loading_orders.total_usd": { en: "Total (USD)", fa: "مجموع (دالر)" }
+    "loading_orders.trip_count": { en: "Trips", fa: "سفرها" }
+    "loading_orders.trips": { fa: "سفرها" }
+    "loading_orders.unit": { fa: "واحد" }
+    "loading_orders.unit.kg": { en: "kg", fa: "کیلوگرام" }
+    "loading_orders.unit.liter": { en: "Liter", fa: "لیتر" }
+    "loading_orders.unit.ton": { en: "Ton", fa: "تن" }
+    "loading_orders.unit_cost": { en: "Cost (USD per unit)", fa: "نرخ خرید (دالر فی واحد)" }
+    "loading_orders.unit_price": { en: "Unit price (order currency)", fa: "نرخ فی واحد (به ارز حواله)" }
+    "loading_orders.valid_until": { fa: "معتبر تا" }
+    "loan_repayments": { en: "Loan repayments", fa: "بازپرداخت قرضه" }
+    "loan_repayments.amount": { en: "Amount (loan currency)", fa: "مبلغ (به ارز قرضه)" }
+    "loan_repayments.amount_usd": { en: "Amount (USD)", fa: "مبلغ (دالر)" }
+    "loan_repayments.cash_account": { en: "Cash box", fa: "صندوق" }
+    "loan_repayments.counted_amount": { en: "Counted amount", fa: "مبلغ محاسبه‌شده" }
+    "loan_repayments.loan": { fa: "قرضه" }
+    "loan_repayments.print.receipt": { en: "Repayment receipt", fa: "رسید بازپرداخت" }
+    "loan_repayments.receipt_no": { en: "Receipt no.", fa: "نمبر رسید" }
+    "loan_repayments.reference": { fa: "مرجع / نمبر حواله" }
+    "loan_repayments.repayment_date": { en: "Date", fa: "تاریخ" }
+    "loan_repayments.status": { fa: "وضعیت" }
+    "loan_repayments.status.cancelled": { en: "Cancelled", fa: "لغو شده" }
+    "loan_repayments.status.posted": { en: "Posted", fa: "ثبت شده" }
+    "loans": { en: "Loans", fa: "قرضه‌ها" }
+    "loans.amount": { en: "Amount (loan currency)", fa: "مبلغ (به ارز قرضه)" }
+    "loans.amount_usd": { en: "Amount (USD)", fa: "مبلغ (دالر)" }
+    "loans.borrower": { fa: "قرض‌گیرنده" }
+    "loans.cash_account": { en: "Cash box", fa: "صندوق" }
+    "loans.currency": { fa: "ارز" }
+    "loans.customer": { fa: "مشتری" }
+    "loans.driver": { fa: "دریور" }
+    "loans.due_date": { fa: "تاریخ سررسید" }
+    "loans.exchange_rate": { en: "Rate (per 1 USD)", fa: "نرخ (در برابر ۱ دالر)" }
+    "loans.is_overdue": { en: "Overdue", fa: "معیاد گذشته" }
+    "loans.is_settled": { en: "Settled", fa: "تصفیه شده" }
+    "loans.issue_date": { en: "Issued on", fa: "تاریخ پرداخت قرضه" }
+    "loans.loan_no": { en: "Loan no.", fa: "نمبر قرضه" }
+    "loans.notes": { fa: "یادداشت" }
+    "loans.party_kind": { en: "Party type", fa: "نوع طرف حساب" }
+    "loans.party_kind.customer": { en: "Customer", fa: "مشتری" }
+    "loans.party_kind.driver": { en: "Driver", fa: "دریور" }
+    "loans.party_kind.tanker_owner": { en: "Tanker owner", fa: "مالک تانکر" }
+    "loans.print.voucher": { en: "Loan voucher", fa: "سند قرضه" }
+    "loans.remaining": { en: "Remaining (loan currency)", fa: "باقی (به ارز قرضه)" }
+    "loans.remaining_usd": { en: "Remaining (USD)", fa: "باقی (دالر)" }
+    "loans.repaid": { en: "Repaid (loan currency)", fa: "بازپرداخت شده (به ارز قرضه)" }
+    "loans.repayments": { fa: "اقساط" }
+    "loans.status": { fa: "وضعیت" }
+    "loans.status.active": { en: "Active", fa: "فعال" }
+    "loans.status.cancelled": { en: "Cancelled", fa: "لغو شده" }
+    "loans.tanker_owner": { fa: "مالک تانکر" }
+    "loans.title": { en: "Loan", fa: "قرضه" }
+    "owner_ledger": { en: "Tanker owner accounts", fa: "حساب مالکان تانکر" }
+    "owner_ledger.credit": { en: "Credit (USD)", fa: "بستانکار (دالر)" }
+    "owner_ledger.debit": { en: "Debit (USD)", fa: "بدهکار (دالر)" }
+    "owner_ledger.doc_no": { en: "Document no.", fa: "نمبر سند" }
+    "owner_ledger.doc_type": { en: "Entry type", fa: "نوع ثبت" }
+    "owner_ledger.doc_type.adjustment": { en: "Adjustment", fa: "اصلاح" }
+    "owner_ledger.doc_type.cancellation": { en: "Cancellation", fa: "لغو" }
+    "owner_ledger.doc_type.freight": { en: "Freight", fa: "کرایه" }
+    "owner_ledger.doc_type.opening": { en: "Opening", fa: "افتتاحیه" }
+    "owner_ledger.doc_type.payment": { en: "Payment", fa: "پرداخت" }
+    "owner_ledger.doc_type.shortage": { en: "Shortage charged", fa: "کسر کمبود" }
+    "owner_ledger.entry_date": { en: "Date", fa: "تاریخ" }
+    "owner_ledger.memo": { fa: "شرح" }
+    "owner_ledger.net_amount": { en: "Net (USD)", fa: "خالص (دالر)" }
+    "owner_ledger.tanker_owner": { fa: "مالک تانکر" }
+    "payments": { en: "Payments", fa: "رسید و پرداخت" }
+    "payments.amount": { en: "Amount (box currency)", fa: "مبلغ (به ارز صندوق)" }
+    "payments.amount_usd": { en: "Amount (USD)", fa: "مبلغ (دالر)" }
+    "payments.cash_account": { en: "Cash box", fa: "صندوق" }
+    "payments.currency": { fa: "ارز" }
+    "payments.customer": { fa: "مشتری" }
+    "payments.depot": { fa: "دیپو" }
+    "payments.description": { fa: "شرح" }
+    "payments.direction": { fa: "دریافت / پرداخت" }
+    "payments.direction.paid": { en: "Paid out", fa: "پرداخت شده" }
+    "payments.direction.received": { en: "Received", fa: "دریافت شده" }
+    "payments.driver": { fa: "دریور" }
+    "payments.exchange_rate": { en: "Rate (per 1 USD)", fa: "نرخ (در برابر ۱ دالر)" }
+    "payments.method": { fa: "طریقه" }
+    "payments.method.bank": { en: "Bank", fa: "بانک" }
+    "payments.method.cash": { en: "Cash", fa: "نقد" }
+    "payments.method.hawala": { en: "Hawala", fa: "حواله" }
+    "payments.party": { en: "Party", fa: "طرف حساب" }
+    "payments.party_kind": { en: "Party type", fa: "نوع طرف حساب" }
+    "payments.party_kind.customer": { en: "Customer", fa: "مشتری" }
+    "payments.party_kind.depot": { en: "Depot", fa: "دیپو" }
+    "payments.party_kind.driver": { en: "Driver", fa: "دریور" }
+    "payments.party_kind.tanker_owner": { en: "Tanker owner", fa: "مالک تانکر" }
+    "payments.payment_date": { en: "Date", fa: "تاریخ" }
+    "payments.print.receipt": { en: "Payment voucher", fa: "رسید پول" }
+    "payments.reference": { fa: "مرجع / نمبر حواله" }
+    "payments.status": { fa: "وضعیت" }
+    "payments.status.cancelled": { en: "Cancelled", fa: "لغو شده" }
+    "payments.status.posted": { en: "Posted", fa: "ثبت شده" }
+    "payments.tanker_owner": { fa: "مالک تانکر" }
+    "payments.voucher_no": { en: "Voucher no.", fa: "نمبر رسید" }
+    "prices": { en: "Price list", fa: "نرخنامه" }
+    "prices.cost_price": { en: "Cost price (USD)", fa: "نرخ خرید (دالر)" }
+    "prices.effective_date": { en: "Effective from", fa: "تاریخ اعتبار" }
+    "prices.margin": { en: "Margin (USD)", fa: "مفاد (دالر)" }
+    "prices.note": { fa: "یادداشت" }
+    "prices.product": { fa: "محصول" }
+    "prices.sale_price": { en: "Sale price (USD)", fa: "نرخ فروش (دالر)" }
+    "products": { en: "Products", fa: "محصولات" }
+    "products.active": { fa: "فعال" }
+    "products.code": { fa: "کد" }
+    "products.current_cost": { en: "Cost (USD per unit)", fa: "نرخ خرید (دالر فی واحد)" }
+    "products.current_price": { en: "Sale price (USD per unit)", fa: "نرخ فروش (دالر فی واحد)" }
+    "products.density": { en: "Density (kg/L)", fa: "کثافت (کیلوگرام/لیتر)" }
+    "products.liters_per_ton": { en: "Liters per ton", fa: "لیتر در هر تن" }
+    "products.margin_per_unit": { en: "Margin (USD per unit)", fa: "مفاد (دالر فی واحد)" }
+    "products.name": { fa: "نام محصول" }
+    "products.note": { fa: "یادداشت" }
+    "products.price_date": { en: "Price date", fa: "تاریخ نرخ" }
+    "products.prices": { en: "Price history", fa: "تاریخچه نرخ" }
+    "products.unit": { fa: "واحد" }
+    "products.unit.kg": { en: "kg", fa: "کیلوگرام" }
+    "products.unit.liter": { en: "Liter", fa: "لیتر" }
+    "products.unit.ton": { en: "Ton", fa: "تن" }
+    "rate_history": { en: "Daily rates", fa: "نرخ روز اسعار" }
+    "rate_history.currency": { fa: "ارز" }
+    "rate_history.note": { fa: "یادداشت" }
+    "rate_history.per_usd": { en: "Rate (per 1 USD)", fa: "نرخ (در برابر ۱ دالر)" }
+    "rate_history.rate_date": { en: "Date", fa: "تاریخ" }
+    "rate_history.title": { fa: "عنوان" }
+    "record.cash_accounts": { en: "Cash box", fa: "صندوق" }
+    "record.cash_book": { en: "Cash book entry", fa: "ثبت دفتر صندوق" }
+    "record.currency_rates": { en: "Currency", fa: "ارز" }
+    "record.customer_ledger": { en: "Customer ledger entry", fa: "ثبت حساب مشتری" }
+    "record.customers": { en: "Customer", fa: "مشتری" }
+    "record.depot_ledger": { en: "Depot ledger entry", fa: "ثبت حساب دیپو" }
+    "record.depots": { en: "Depot", fa: "دیپو" }
+    "record.driver_ledger": { en: "Driver ledger entry", fa: "ثبت حساب دریور" }
+    "record.drivers": { en: "Driver", fa: "دریور" }
+    "record.expenses": { en: "Expense", fa: "مصرف" }
+    "record.loading_orders": { en: "Loading order", fa: "حواله بارگیری" }
+    "record.loan_repayments": { en: "Loan repayment", fa: "قسط قرضه" }
+    "record.loans": { en: "Loan", fa: "قرضه" }
+    "record.owner_ledger": { en: "Owner ledger entry", fa: "ثبت حساب مالک تانکر" }
+    "record.payments": { en: "Payment", fa: "رسید / پرداخت" }
+    "record.prices": { en: "Price", fa: "نرخ" }
+    "record.products": { en: "Product", fa: "محصول" }
+    "record.rate_history": { en: "Daily rate", fa: "نرخ روز" }
+    "record.tanker_documents": { en: "Tanker paper", fa: "سند تانکر" }
+    "record.tanker_owners": { en: "Tanker owner", fa: "مالک تانکر" }
+    "record.tankers": { en: "Tanker", fa: "تانکر" }
+    "record.trips": { en: "Trip", fa: "سفر" }
+    "tanker_documents": { en: "Tanker papers", fa: "اسناد تانکرها" }
+    "tanker_documents.days_left": { fa: "روز باقی" }
+    "tanker_documents.doc_no": { en: "Number", fa: "نمبر سند" }
+    "tanker_documents.doc_type": { en: "Paper", fa: "نوع سند" }
+    "tanker_documents.doc_type.customs_card": { en: "Customs card", fa: "کارت گمرکی" }
+    "tanker_documents.doc_type.fitness": { en: "Technical fitness", fa: "تصدیق تخنیکی" }
+    "tanker_documents.doc_type.insurance": { en: "Insurance", fa: "بیمه" }
+    "tanker_documents.doc_type.other": { en: "Other", fa: "دیگر" }
+    "tanker_documents.doc_type.registration": { en: "Registration", fa: "جواز سیر" }
+    "tanker_documents.doc_type.route_permit": { en: "Route permit", fa: "جواز مسیر" }
+    "tanker_documents.expiring_flag": { en: "Expiring", fa: "رو به ختم" }
+    "tanker_documents.expiring_soon": { en: "Expiring soon", fa: "به زودی ختم می‌شود" }
+    "tanker_documents.expiry_date": { fa: "تاریخ ختم" }
+    "tanker_documents.is_expired": { en: "Expired", fa: "ختم شده" }
+    "tanker_documents.issued_on": { en: "Issued on", fa: "تاریخ صدور" }
+    "tanker_documents.note": { fa: "یادداشت" }
+    "tanker_documents.scan": { en: "Scan", fa: "اسکن سند" }
+    "tanker_documents.tanker": { fa: "تانکر" }
+    "tanker_documents.title": { en: "Paper", fa: "سند" }
+    "tanker_owners": { en: "Tanker owners", fa: "مالکان تانکر" }
+    "tanker_owners.active": { fa: "فعال" }
+    "tanker_owners.address": { fa: "آدرس" }
+    "tanker_owners.balance": { en: "We owe (USD)", fa: "قابل پرداخت (دالر)" }
+    "tanker_owners.id_no": { en: "ID (tazkira) no.", fa: "نمبر تذکره" }
+    "tanker_owners.ledger_entries": { en: "Statement", fa: "صورت حساب" }
+    "tanker_owners.name": { fa: "نام" }
+    "tanker_owners.notes": { fa: "یادداشت" }
+    "tanker_owners.opening_balance": { en: "Opening balance owed (USD)", fa: "بیلانس افتتاحیه قابل پرداخت (دالر)" }
+    "tanker_owners.phone": { fa: "شماره تماس" }
+    "tanker_owners.tanker_count": { en: "Tankers", fa: "تانکرها" }
+    "tanker_owners.tankers": { fa: "تانکرها" }
+    "tankers": { en: "Tankers", fa: "تانکرها" }
+    "tankers.active": { fa: "فعال" }
+    "tankers.capacity": { en: "Capacity (liters)", fa: "ظرفیت (لیتر)" }
+    "tankers.docs_expiring": { en: "Papers expiring", fa: "اسناد رو به ختم" }
+    "tankers.documents": { en: "Papers", fa: "اسناد" }
+    "tankers.driver": { en: "Assigned driver", fa: "دریور مقرر" }
+    "tankers.expenses": { fa: "مصارف" }
+    "tankers.freight_rate": { en: "Freight (USD per unit)", fa: "کرایه (دالر فی واحد)" }
+    "tankers.make": { fa: "ساخت" }
+    "tankers.model_year": { fa: "سال مودل" }
+    "tankers.notes": { fa: "یادداشت" }
+    "tankers.on_the_road": { en: "On the road", fa: "در راه" }
+    "tankers.ownership": { fa: "ملکیت" }
+    "tankers.ownership.hired": { en: "Hired", fa: "کرایی" }
+    "tankers.ownership.own": { en: "Own", fa: "شخصی شرکت" }
+    "tankers.papers_days_left": { en: "Days to next paper expiry", fa: "روز تا ختم سند بعدی" }
+    "tankers.plate_no": { en: "Plate no.", fa: "نمبر پلیت" }
+    "tankers.tanker_owner": { fa: "مالک تانکر" }
+    "tankers.trip_count": { en: "Trips", fa: "سفرها" }
+    "tankers.trips": { en: "Trip history", fa: "تاریخچه سفرها" }
+    "trips": { en: "Trips", fa: "سفرهای تانکر" }
+    "trips.allowance_percent": { en: "Shortage tolerance %", fa: "حد مجاز کمبود ٪" }
+    "trips.billed_qty": { en: "Billed quantity", fa: "مقدار حساب‌شده" }
+    "trips.billed_usd": { en: "Billed (USD)", fa: "مبلغ حساب‌شده (دالر)" }
+    "trips.cost_usd": { en: "Cost (USD)", fa: "قیمت خرید (دالر)" }
+    "trips.days_on_road": { fa: "روز در راه" }
+    "trips.delivered_qty": { en: "Delivered", fa: "مقدار تحویل‌شده" }
+    "trips.departed_on": { en: "Departed on", fa: "تاریخ حرکت" }
+    "trips.driver": { fa: "دریور" }
+    "trips.driver_allowance": { en: "Driver allowance (USD)", fa: "حق‌السفر دریور (دالر)" }
+    "trips.excess_loss_qty": { en: "Beyond tolerance", fa: "کمبود بیش از حد مجاز" }
+    "trips.freight_rate": { en: "Freight (USD per unit)", fa: "کرایه (دالر فی واحد)" }
+    "trips.freight_usd": { en: "Freight (USD)", fa: "کرایه (دالر)" }
+    "trips.load_date": { en: "Loaded on", fa: "تاریخ بارگیری" }
+    "trips.loaded_qty": { en: "Loaded", fa: "مقدار بارگیری‌شده" }
+    "trips.loading_order": { fa: "حواله بارگیری" }
+    "trips.note": { fa: "یادداشت" }
+    "trips.open_flag": { en: "Open", fa: "باز" }
+    "trips.planned_qty": { en: "Planned", fa: "مقدار پلان‌شده" }
+    "trips.road_flag": { en: "On the road", fa: "در راه" }
+    "trips.seal_no": { en: "Seal no.", fa: "نمبر سیل" }
+    "trips.shortage_charge_usd": { en: "Charged to carrier (USD)", fa: "کسر از کرایه‌کش (دالر)" }
+    "trips.shortage_percent": { en: "Shortage %", fa: "کمبود ٪" }
+    "trips.shortage_qty": { en: "Shortage", fa: "کمبود" }
+    "trips.status": { fa: "وضعیت" }
+    "trips.status.cancelled": { en: "Cancelled", fa: "لغو شده" }
+    "trips.status.closed": { en: "Closed", fa: "بسته شده" }
+    "trips.status.in_transit": { en: "In transit", fa: "در راه" }
+    "trips.status.issued": { en: "Issued", fa: "صادر شده" }
+    "trips.status.loaded": { en: "Loaded", fa: "بارگیری شده" }
+    "trips.status.unloaded": { en: "Unloaded", fa: "تخلیه شده" }
+    "trips.tanker": { fa: "تانکر" }
+    "trips.trip_no": { en: "Trip no.", fa: "نمبر سفر" }
+    "trips.unload_date": { en: "Unloaded on", fa: "تاریخ تخلیه" }
+    "card.Loaded today": { en: "Trips loaded today", fa: "بارگیری امروز" }
+    "card.Loans outstanding": { en: "Loans outstanding (USD)", fa: "قرضه‌های باقی (دالر)" }
+    "card.Margin this month": { en: "Margin this month (USD)", fa: "مفاد این ماه (دالر)" }
+    "card.Receivables": { en: "Receivables (USD)", fa: "قابل دریافت (دالر)" }
+    "card.Received today": { en: "Received today (USD)", fa: "دریافت امروز (دالر)" }
+    "card.Sales this month": { en: "Sales this month (USD)", fa: "فروش این ماه (دالر)" }
+    "copy.borrower_copy": { en: "Borrower copy", fa: "نسخه قرض‌گیرنده" }
+    "copy.customer_copy": { en: "Customer copy", fa: "نسخه مشتری" }
+    "copy.office_copy": { en: "Office copy", fa: "نسخه دفتر" }
+    "detail.Account": { fa: "حساب" }
+    "detail.Contact": { fa: "تماس" }
+    "detail.Credit": { fa: "اعتبار" }
+    "detail.Identity": { fa: "هویت" }
+    "detail.Loan": { fa: "قرضه" }
+    "detail.Money": { fa: "پول" }
+    "detail.Notes": { fa: "یادداشت" }
+    "detail.Ownership": { fa: "ملکیت" }
+    "detail.Papers": { fa: "اسناد" }
+    "detail.Repaid": { fa: "بازپرداخت" }
+    "detail.Tanker": { fa: "تانکر" }
+    "nav.Fleet": { fa: "ناوگان" }
+    "nav.Ledgers": { fa: "دفاتر حساب" }
+    "nav.Loading": { fa: "بارگیری" }
+    "nav.Money": { fa: "پول" }
+    "nav.Reports and setup": { fa: "گزارش‌ها و تنظیمات" }
+    "report.cash_received": { fa: "پول دریافت‌شده" }
+    "report.cash_received.group": { fa: "روز" }
+    "report.cash_received.received_usd": { fa: "دریافت (دالر)" }
+    "report.cash_received.vouchers": { fa: "رسیدها" }
+    "report.customer_balances": { fa: "بیلانس مشتریان (قابل دریافت)" }
+    "report.customer_balances.balance": { fa: "بیلانس (دالر)" }
+    "report.customer_balances.credit_limit": { fa: "سقف اعتبار (دالر)" }
+    "report.customer_balances.group": { fa: "مشتری" }
+    "report.daily_loading": { fa: "گزارش روزانه بارگیری" }
+    "report.daily_loading.group": { fa: "روز" }
+    "report.daily_loading.loaded": { fa: "بارگیری‌شده" }
+    "report.daily_loading.sales_usd": { fa: "فروش (دالر)" }
+    "report.daily_loading.split": { fa: "محصول" }
+    "report.daily_loading.trips": { fa: "سفرها" }
+    "report.expense_summary": { fa: "مصارف ماهوار" }
+    "report.expense_summary.amount_usd": { fa: "مبلغ (دالر)" }
+    "report.expense_summary.group": { fa: "ماه" }
+    "report.expense_summary.split": { fa: "نوع مصرف" }
+    "report.loading_by_depot": { fa: "مقدار بارگیری در هر دیپو" }
+    "report.loading_by_depot.group": { fa: "دیپو" }
+    "report.loading_by_depot.loaded": { fa: "بارگیری‌شده" }
+    "report.loading_by_depot.split": { fa: "محصول" }
+    "report.loading_by_depot.trips": { fa: "سفرها" }
+    "report.monthly_loading": { fa: "گزارش ماهوار بارگیری" }
+    "report.monthly_loading.delivered": { fa: "تحویل‌شده" }
+    "report.monthly_loading.group": { fa: "ماه" }
+    "report.monthly_loading.loaded": { fa: "بارگیری‌شده" }
+    "report.monthly_loading.sales_usd": { fa: "فروش (دالر)" }
+    "report.monthly_loading.split": { fa: "محصول" }
+    "report.monthly_loading.trips": { fa: "سفرها" }
+    "report.outstanding_loans": { fa: "قرضه‌های باقی" }
+    "report.outstanding_loans.group": { fa: "نوع قرض‌گیرنده" }
+    "report.outstanding_loans.lent_usd": { fa: "قرض داده شده (دالر)" }
+    "report.outstanding_loans.loans": { fa: "قرضه‌ها" }
+    "report.outstanding_loans.remaining_usd": { fa: "باقی (دالر)" }
+    "report.payable_balances": { fa: "قابل پرداخت به مالکان تانکر" }
+    "report.payable_balances.balance": { fa: "بیلانس (دالر)" }
+    "report.payable_balances.group": { fa: "مالک تانکر" }
+    "report.profit_summary": { fa: "مفاد تجارتی ماهوار" }
+    "report.profit_summary.allowance_usd": { fa: "حق‌السفر (دالر)" }
+    "report.profit_summary.cost_usd": { fa: "قیمت خرید (دالر)" }
+    "report.profit_summary.freight_usd": { fa: "کرایه (دالر)" }
+    "report.profit_summary.group": { fa: "ماه" }
+    "report.profit_summary.margin_usd": { fa: "مفاد (دالر)" }
+    "report.profit_summary.recovered_usd": { fa: "کسر از کرایه‌کش (دالر)" }
+    "report.profit_summary.sales_usd": { fa: "فروش (دالر)" }
+    "report.sales_by_customer": { fa: "فروش به تفکیک مشتری" }
+    "report.sales_by_customer.group": { fa: "مشتری" }
+    "report.sales_by_customer.quantity": { fa: "مقدار" }
+    "report.sales_by_customer.sales_usd": { fa: "فروش (دالر)" }
+    "report.sales_by_customer.trips": { fa: "سفرها" }
+    "report.sales_by_product": { fa: "فروش به تفکیک محصول" }
+    "report.sales_by_product.cost_usd": { fa: "قیمت خرید (دالر)" }
+    "report.sales_by_product.group": { fa: "محصول" }
+    "report.sales_by_product.quantity": { fa: "مقدار" }
+    "report.sales_by_product.sales_usd": { fa: "فروش (دالر)" }
+    "report.sales_by_product.trips": { fa: "سفرها" }
+    "report.shortage_report": { fa: "گزارش کمبود" }
+    "report.shortage_report.beyond_tolerance": { fa: "بیش از حد مجاز" }
+    "report.shortage_report.charged_usd": { fa: "کسر شده (دالر)" }
+    "report.shortage_report.delivered": { fa: "تحویل‌شده" }
+    "report.shortage_report.group": { fa: "تانکر" }
+    "report.shortage_report.loaded": { fa: "بارگیری‌شده" }
+    "report.shortage_report.shortage": { fa: "کمبود" }
+    "report.shortage_report.trips": { fa: "سفرها" }
+    "report.tanker_expenses": { fa: "مصارف تانکرها" }
+    "report.tanker_expenses.amount_usd": { fa: "مبلغ (دالر)" }
+    "report.tanker_expenses.entries": { fa: "تعداد" }
+    "report.tanker_expenses.group": { fa: "تانکر" }
+    "report.tanker_expenses.split": { fa: "نوع مصرف" }
+    "report.tanker_trips": { fa: "سفرهای تانکرها" }
+    "report.tanker_trips.delivered": { fa: "تحویل‌شده" }
+    "report.tanker_trips.freight_usd": { fa: "کرایه (دالر)" }
+    "report.tanker_trips.group": { fa: "تانکر" }
+    "report.tanker_trips.loaded": { fa: "بارگیری‌شده" }
+    "report.tanker_trips.shortage": { fa: "کمبود" }
+    "report.tanker_trips.trips": { fa: "سفرها" }
+    "settings.address": { fa: "آدرس" }
+    "settings.app_name": { en: "Company name", fa: "نام شرکت" }
+    "settings.email": { fa: "ایمیل" }
+    "settings.legal_name": { en: "Legal name", fa: "نام رسمی" }
+    "settings.logo": { fa: "لوگو" }
+    "settings.order_terms": { en: "Loading order terms", fa: "شرایط حواله بارگیری" }
+    "settings.phone": { fa: "شماره تماس" }
+    "settings.receipt_note": { en: "Receipt note", fa: "یادداشت رسید" }
+    "settings.tax_id": { en: "Tax ID (TIN)", fa: "نمبر تشخیصیه مالیاتی" }
+    "setup": { fa: "تنظیمات پایه" }
+    "setup.description": { fa: "دیپوها، نرخنامه، اسعار و صندوق‌ها - یک بار تنظیم می‌شوند و گاه‌گاهی تغییر می‌کنند." }
+    "sig.approved_by": { fa: "تایید کننده" }
+    "sig.borrower": { fa: "قرض‌گیرنده" }
+    "sig.customer": { fa: "مشتری" }
+    "sig.depot": { fa: "دیپو" }
+    "sig.driver": { fa: "دریور" }
+    "sig.for_the_seller": { fa: "از طرف فروشنده" }
+    "sig.issued_by": { fa: "صادر کننده" }
+    "sig.paid_by": { fa: "پرداخت کننده" }
+    "sig.received_by": { fa: "دریافت کننده" }
+    "transition.expenses.posted.cancelled": { en: "Cancel expense", fa: "لغو مصرف" }
+    "transition.loading_orders.closed.issued": { en: "Reopen", fa: "باز کردن دوباره" }
+    "transition.loading_orders.issued.cancelled": { en: "Cancel order", fa: "لغو حواله" }
+    "transition.loading_orders.issued.closed": { en: "Close order", fa: "بستن حواله" }
+    "transition.loan_repayments.posted.cancelled": { en: "Cancel repayment", fa: "لغو قسط" }
+    "transition.loans.active.cancelled": { en: "Cancel loan", fa: "لغو قرضه" }
+    "transition.payments.posted.cancelled": { en: "Cancel payment", fa: "لغو رسید" }
+    "transition.trips.in_transit.unloaded": { en: "Unloaded", fa: "تخلیه شد" }
+    "transition.trips.issued.cancelled": { en: "Cancel trip", fa: "لغو سفر" }
+    "transition.trips.issued.loaded": { en: "Loaded at depot", fa: "بارگیری شد" }
+    "transition.trips.loaded.in_transit": { en: "Departed", fa: "حرکت کرد" }
+    "transition.trips.unloaded.closed": { en: "Close trip", fa: "بستن سفر" }
+    "view.loading_orders.Closed": { fa: "بسته شده" }
+    "view.loading_orders.Open": { fa: "باز" }
+    "view.loans.Overdue": { fa: "معیاد گذشته" }
+    "view.loans.Settled": { fa: "تصفیه شده" }
+    "view.payments.Paid": { en: "Paid out", fa: "پرداخت شده" }
+    "view.payments.Received": { fa: "دریافت شده" }
+    "view.tanker_documents.Expiring": { en: "Expiring", fa: "رو به ختم" }
+    "view.trips.On the road": { fa: "در راه" }
+    "view.trips.Waiting to load": { fa: "منتظر بارگیری" }
+
 settings:
   public: [app_name, logo]
   fields:
@@ -146,7 +723,7 @@ ui:
     - label: Reports and setup
       icon: chart-bar
       collapsed: true
-      links: [reports, accounting, page:setup, audit, notifications, settings, users]
+      links: [reports, accounting, page:setup, audit, notifications, settings, users, guide]
 
 pages:
   setup:
@@ -1015,7 +1592,6 @@ tables:
       card: { title: tanker, subtitle: loading_order, badge: loaded_qty, meta: [driver, load_date] }
       order: id
     columns:
-      trip_no:           { type: sequence, format: "TR-{YYYY}-{#####}", reset: yearly }
       planned_qty:       { type: decimal, default: 0, min: 0 }
       status:            { type: enum, values: [issued, loaded, in_transit, unloaded, closed, cancelled], default: issued, required: true }
       load_date:         { type: date }
@@ -1033,6 +1609,9 @@ tables:
       tanker:        { type: belongs_to, table: tankers }
       driver:        { type: belongs_to, table: drivers }
     computed:
+      # A number, not a sequence: trips are written as the lines of their
+      # order, and a line is not numbered by the allocator.
+      trip_no:          { expr: "concat('TR-', id)", type: string }
       open_flag:        { expr: "status == 'issued' || status == 'loaded' || status == 'in_transit' ? 1 : 0", type: int }
       road_flag:        { expr: "status == 'loaded' || status == 'in_transit' ? 1 : 0", type: int }
       shortage_qty:     { expr: "status == 'unloaded' || status == 'closed' ? loaded_qty - delivered_qty : 0", type: decimal }
@@ -1189,7 +1768,7 @@ tables:
       label: trip_no
       form: [loading_order, tanker, driver, planned_qty, freight_rate, driver_allowance, allowance_percent]
       list: [trip_no, loading_order, tanker, driver, status, load_date, loaded_qty, unload_date, delivered_qty, shortage_qty, shortage_percent, billed_usd]
-      search: [trip_no, seal_no, note, tanker, driver, loading_order]
+      search: [seal_no, note, tanker, driver, loading_order]
       sort: id
       filters:
         - { field: status,        type: select }
@@ -1254,14 +1833,51 @@ tables:
           where: "id == new.id"
           set:
             exchange_rate: "currency.per_usd"
-        - do: insert
+        - when: "new.party_kind == 'customer'"
+          do: insert
           table: cash_book
           set:
             cash_account_id: "new.cash_account_id"
             entry_date:      "new.payment_date"
             doc_type:        "new.direction == 'received' ? 'receipt' : 'payment'"
             doc_no:          "new.voucher_no"
-            description:     "concat(new.direction == 'received' ? 'From ' : 'To ', coalesce(customer.name, coalesce(tanker_owner.name, coalesce(driver.name, depot.name))))"
+            description:     "concat(new.direction == 'received' ? 'From ' : 'To ', customer.name)"
+            cash_in:         "new.direction == 'received' ? new.amount : 0"
+            cash_out:        "new.direction == 'paid' ? new.amount : 0"
+            amount_usd:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
+        - when: "new.party_kind == 'tanker_owner'"
+          do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "new.payment_date"
+            doc_type:        "new.direction == 'received' ? 'receipt' : 'payment'"
+            doc_no:          "new.voucher_no"
+            description:     "concat(new.direction == 'received' ? 'From ' : 'To ', tanker_owner.name)"
+            cash_in:         "new.direction == 'received' ? new.amount : 0"
+            cash_out:        "new.direction == 'paid' ? new.amount : 0"
+            amount_usd:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
+        - when: "new.party_kind == 'driver'"
+          do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "new.payment_date"
+            doc_type:        "new.direction == 'received' ? 'receipt' : 'payment'"
+            doc_no:          "new.voucher_no"
+            description:     "concat(new.direction == 'received' ? 'From ' : 'To ', driver.name)"
+            cash_in:         "new.direction == 'received' ? new.amount : 0"
+            cash_out:        "new.direction == 'paid' ? new.amount : 0"
+            amount_usd:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
+        - when: "new.party_kind == 'depot'"
+          do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "new.payment_date"
+            doc_type:        "new.direction == 'received' ? 'receipt' : 'payment'"
+            doc_no:          "new.voucher_no"
+            description:     "concat(new.direction == 'received' ? 'From ' : 'To ', depot.name)"
             cash_in:         "new.direction == 'received' ? new.amount : 0"
             cash_out:        "new.direction == 'paid' ? new.amount : 0"
             amount_usd:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
@@ -1608,19 +2224,44 @@ tables:
           where: "id == new.id"
           set:
             exchange_rate: "currency.per_usd"
-        - do: insert
+        - when: "new.party_kind == 'customer'"
+          do: insert
           table: cash_book
           set:
             cash_account_id: "new.cash_account_id"
             entry_date:      "new.issue_date"
             doc_type:        "'loan'"
             doc_no:          "new.loan_no"
-            description:     "concat('Loan to ', coalesce(customer.name, coalesce(driver.name, tanker_owner.name)))"
+            description:     "concat('Loan to ', customer.name)"
+            cash_in:         "0"
+            cash_out:        "new.amount"
+            amount_usd:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
+        - when: "new.party_kind == 'driver'"
+          do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "new.issue_date"
+            doc_type:        "'loan'"
+            doc_no:          "new.loan_no"
+            description:     "concat('Loan to ', driver.name)"
+            cash_in:         "0"
+            cash_out:        "new.amount"
+            amount_usd:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
+        - when: "new.party_kind == 'tanker_owner'"
+          do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "new.issue_date"
+            doc_type:        "'loan'"
+            doc_no:          "new.loan_no"
+            description:     "concat('Loan to ', tanker_owner.name)"
             cash_in:         "0"
             cash_out:        "new.amount"
             amount_usd:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
         - do: post
-          memo: "concat('Loan ', new.loan_no, ' to ', coalesce(customer.name, coalesce(driver.name, tanker_owner.name)))"
+          memo: "concat('Loan ', new.loan_no)"
           lines:
             - { account: "1400", debit: "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)" }
             - { account: "cash_account.account_code", credit: "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)" }
@@ -2103,3 +2744,294 @@ watches:
     link: loading_orders
     link_id: "id"
     limit: 100
+
+guide:
+  intro:
+    en: "Short help for the loading desk and the accounts. Press ? on any page for the topics about it."
+    fa: "رهنمای کوتاه برای میز بارگیری و حسابات. در هر صفحه ? را بزنید تا موضوعات همان صفحه را ببینید."
+  sections:
+    - title: { en: Getting started, fa: شروع }
+      icon: home
+      topics:
+        - id: how_it_works
+          title:   { en: How the loading desk works, fa: میز بارگیری چگونه کار می‌کند }
+          summary: { en: "An order is sold, its trips are loaded, and each trip moves the money.", fa: "حواله فروخته می‌شود، سفرهای آن بارگیری می‌شوند و هر سفر پول را حرکت می‌دهد." }
+          pages: [dashboard, loading_orders, trips]
+          steps:
+            - en: "A **Loading order** (hawala) is one customer, one product and a quantity at a price, from a depot to a destination."
+              fa: "هر **حواله بارگیری** یک مشتری، یک محصول و یک مقدار به یک نرخ است، از یک دیپو به یک مقصد."
+            - en: "Tankers are put on the order as its lines, one **Trip** each, so a big order is loaded over many trips and always shows what is **Remaining**."
+              fa: "تانکرها به حیث اقلام حواله اضافه می‌شوند، هر کدام یک **سفر**، پس یک حواله بزرگ در چند سفر بارگیری می‌شود و همیشه **مقدار باقی** را نشان می‌دهد."
+            - en: "When a trip is **Loaded at depot**, the customer is charged for the loaded quantity and the depot is owed its cost."
+              fa: "وقتی سفر **بارگیری شد**، از مشتری به اندازه مقدار بارگیری‌شده حساب گرفته می‌شود و قیمت خرید به دیپو قابل پرداخت می‌شود."
+            - en: "When it is **Unloaded**, a shortage is credited back to the customer, the tanker owner is owed the freight and the driver the allowance."
+              fa: "وقتی **تخلیه شد**، کمبود به حساب مشتری برگشت داده می‌شود، کرایه به مالک تانکر و حق‌السفر به دریور قابل پرداخت می‌شود."
+          tips:
+            - en: "All balances are kept in US dollars. Money in afghanis or rials is converted at the rate of its day."
+              fa: "همه بیلانس‌ها به دالر نگهداری می‌شوند. پول افغانی یا ریال به نرخ همان روز تبدیل می‌شود."
+        - id: find_your_way
+          title:   { en: Find your way around, fa: پیدا کردن راه در برنامه }
+          summary: { en: "The menu, search, language and calendar.", fa: "مینو، جستجو، زبان و تقویم." }
+          pages: [dashboard]
+          steps:
+            - en: "The menu on the side is grouped by work: **Loading**, **Fleet**, **Money** and **Ledgers**. On a phone it opens from the button at the top."
+              fa: "مینوی کنار صفحه به اساس کار دسته‌بندی شده: **بارگیری**، **ناوگان**، **پول** و **دفاتر حساب**. در موبایل از دکمه بالای صفحه باز می‌شود."
+            - en: "Press Ctrl+K to search everything: an order number, a plate number, a customer."
+              fa: "برای جستجوی همه چیز Ctrl+K را بزنید: نمبر حواله، نمبر پلیت یا نام مشتری."
+            - en: "Change the language, the calendar (Solar Hijri or Gregorian) and the look in **Settings** > Preferences."
+              fa: "زبان، تقویم (هجری شمسی یا میلادی) و ظاهر برنامه را در **تنظیمات** > ترجیحات تغییر دهید."
+          tips:
+            - en: "Press ? at the top of any page for help about that page."
+              fa: "در بالای هر صفحه ? را بزنید تا رهنمای همان صفحه باز شود."
+
+    - title: { en: Loading, fa: بارگیری }
+      icon: gas-station
+      topics:
+        - id: issue_order
+          title:   { en: Issue a loading order, fa: صادر کردن حواله بارگیری }
+          summary: { en: "Sell a quantity of fuel to a customer, from a depot.", fa: "فروش مقداری تیل به یک مشتری از یک دیپو." }
+          pages: [loading_orders]
+          roles: [depot_staff]
+          steps:
+            - en: "Open **Loading orders** and press **New**."
+              fa: "**حواله‌های بارگیری** را باز کنید و **جدید** را بزنید."
+            - en: "Pick the **Customer** and **Product**, type the **Quantity** in the product's own **Unit**, and choose the **Depot** and **Destination**."
+              fa: "**مشتری** و **محصول** را انتخاب کنید، **مقدار** را به **واحد** همان محصول بنویسید و **دیپو** و **مقصد** را انتخاب کنید."
+            - en: "Leave **Unit price** and **Rate** empty to take today's price list and exchange rate, or type your own."
+              fa: "**نرخ فی واحد** و **نرخ** را خالی بگذارید تا از نرخنامه و نرخ امروز گرفته شود، یا خودتان بنویسید."
+            - en: "Add the tankers as lines now or later (see the next topic), then press **Save**."
+              fa: "تانکرها را حالا یا بعداً به حیث اقلام اضافه کنید (موضوع بعدی) و بعد **ذخیره** را بزنید."
+          tips:
+            - en: "Once a tanker has loaded, the order's customer, product, depot and prices are fixed."
+              fa: "بعد از بارگیری اولین تانکر، مشتری، محصول، دیپو و نرخ‌های حواله دیگر تغییر نمی‌کند."
+        - id: assign_tankers
+          title:   { en: Put tankers on an order, fa: اضافه کردن تانکر به حواله }
+          summary: { en: "Each tanker is one trip on the order.", fa: "هر تانکر یک سفر در حواله است." }
+          pages: [loading_orders, trips]
+          roles: [depot_staff]
+          steps:
+            - en: "Open the order and press **Add line** under the tankers."
+              fa: "حواله را باز کنید و زیر جدول تانکرها **افزودن قلم** را بزنید."
+            - en: "Pick the **Tanker**. Its freight rate is filled in, and the tanker's own driver is taken when you leave **Driver** empty."
+              fa: "**تانکر** را انتخاب کنید. نرخ کرایه آن پر می‌شود و اگر **دریور** را خالی بگذارید دریور مقرر همان تانکر گرفته می‌شود."
+            - en: "Type the **Planned** quantity, the **Driver allowance** and, if it differs, the **Shortage tolerance %**, then **Save**."
+              fa: "**مقدار پلان‌شده**، **حق‌السفر دریور** و در صورت ضرورت **حد مجاز کمبود ٪** را بنویسید و **ذخیره** را بزنید."
+          tips:
+            - en: "A trip that has not loaded yet can be removed from the order; a loaded one cannot."
+              fa: "سفری که هنوز بارگیری نشده از حواله حذف شده می‌تواند؛ سفر بارگیری‌شده نه."
+        - id: move_trip
+          title:   { en: Move a trip along the road, fa: پیش بردن یک سفر }
+          summary: { en: "Loaded, departed, unloaded, closed - from the trip board.", fa: "بارگیری، حرکت، تخلیه و بستن - از تخته سفرها." }
+          pages: [trips]
+          roles: [depot_staff]
+          steps:
+            - en: "Open **Trips**: every tanker is a card in the column of its state."
+              fa: "**سفرهای تانکر** را باز کنید: هر تانکر یک کارت در ستون وضعیت خود است."
+            - en: "At the depot, open the card and press **Loaded at depot**. Enter the date, the **Loaded** quantity from the depot ticket and the **Seal no.**"
+              fa: "در دیپو کارت را باز کنید و **بارگیری شد** را بزنید. تاریخ، **مقدار بارگیری‌شده** از رسید دیپو و **نمبر سیل** را بنویسید."
+            - en: "When the tanker leaves, press **Departed**. At the destination press **Unloaded** and enter the **Delivered** quantity."
+              fa: "وقتی تانکر حرکت کرد **حرکت کرد** را بزنید. در مقصد **تخلیه شد** را بزنید و **مقدار تحویل‌شده** را بنویسید."
+            - en: "When the paperwork is back, press **Close trip**."
+              fa: "وقتی اسناد برگشت، **بستن سفر** را بزنید."
+          tips:
+            - en: "Quantities are entered only with these buttons, because each one moves money."
+              fa: "مقدارها فقط با همین دکمه‌ها ثبت می‌شوند، چون هر کدام پول را حرکت می‌دهد."
+        - id: shortage
+          title:   { en: Shortage and excess, fa: کمبود و اضافه }
+          summary: { en: "What happens when less (or more) arrives than was loaded.", fa: "وقتی کمتر (یا بیشتر) از مقدار بارگیری‌شده برسد چه می‌شود." }
+          pages: [trips, reports]
+          steps:
+            - en: "The customer pays for what arrived: a shortage is credited to them, an excess charged, at the order's price."
+              fa: "مشتری پول مقدار رسیده را می‌پردازد: کمبود به حساب او برگشت و اضافه به حسابش علاوه می‌شود، به نرخ حواله."
+            - en: "A hired tanker may lose up to its **Shortage tolerance %** (0.5 by default). Anything beyond is taken off its owner's freight."
+              fa: "یک تانکر کرایی تا **حد مجاز کمبود ٪** خود (به طور معمول ۰.۵) کمبود داشته می‌تواند. بیشتر از آن از کرایه مالک کسر می‌شود."
+            - en: "The **Shortage report** lists every tanker's loaded, delivered and lost quantities."
+              fa: "**گزارش کمبود** مقدار بارگیری‌شده، تحویل‌شده و کمبود هر تانکر را نشان می‌دهد."
+        - id: close_order
+          title:   { en: Close or cancel an order, fa: بستن یا لغو حواله }
+          summary: { en: "Finish an order once its tankers are done.", fa: "ختم کردن حواله بعد از تکمیل سفرها." }
+          pages: [loading_orders]
+          roles: [depot_staff]
+          steps:
+            - en: "When every trip is unloaded or cancelled, press **Close order**. It works even if some quantity is left: the customer is only ever charged for what was loaded."
+              fa: "وقتی همه سفرها تخلیه یا لغو شدند **بستن حواله** را بزنید. حتی اگر مقداری باقی مانده باشد: از مشتری فقط به اندازه بارگیری‌شده حساب گرفته می‌شود."
+            - en: "**Cancel order** is only for an order nothing has loaded on."
+              fa: "**لغو حواله** فقط برای حواله‌ای است که هیچ چیزی بر آن بارگیری نشده."
+          tips:
+            - en: "A closed order can no longer be changed; the owner can **Reopen** it."
+              fa: "حواله بسته شده دیگر تغییر نمی‌کند؛ مالک آن را **باز کردن دوباره** کرده می‌تواند."
+        - id: print_order
+          title:   { en: Print the loading order, fa: چاپ حواله بارگیری }
+          summary: { en: "One paper for the depot, one for the customer.", fa: "یک ورق برای دیپو و یکی برای مشتری." }
+          pages: [loading_orders]
+          steps:
+            - en: "Open the saved order and press **Print**."
+              fa: "حواله ذخیره‌شده را باز کنید و **چاپ** را بزنید."
+            - en: "**Loading order** is for the depot and the drivers: tankers, quantities, seals, no prices. **Sale confirmation** is for the customer, with the price and total."
+              fa: "**حواله بارگیری** برای دیپو و دریوران است: تانکرها، مقدار و سیل، بدون نرخ. **تاییدیه فروش** برای مشتری است، با نرخ و مجموع."
+            - en: "Print to paper, or choose \"Save as PDF\" in the print window."
+              fa: "به کاغذ چاپ کنید یا در پنجره چاپ \"Save as PDF\" را انتخاب کنید."
+
+    - title: { en: Money, fa: پول }
+      icon: wallet
+      topics:
+        - id: daily_rates
+          title:   { en: Enter today's exchange rates, fa: ثبت نرخ امروز اسعار }
+          summary: { en: "Once each morning: how many afghanis and rials buy one dollar.", fa: "هر صبح یک بار: یک دالر چند افغانی و چند ریال است." }
+          pages: [rate_history, currency_rates]
+          roles: [accountant]
+          steps:
+            - en: "Open **Daily rates** and press **New**."
+              fa: "**نرخ روز اسعار** را باز کنید و **جدید** را بزنید."
+            - en: "Pick the **Currency** and type the **Rate (per 1 USD)** the market gives, for example 70.40 for the afghani. Press **Save & new** for the next one."
+              fa: "**ارز** را انتخاب کنید و **نرخ (در برابر ۱ دالر)** بازار را بنویسید، مثلاً ۷۰.۴۰ برای افغانی. برای ارز بعدی **ذخیره و جدید** را بزنید."
+          tips:
+            - en: "Any payment, expense, loan or order saved with an empty rate takes the rate of its currency."
+              fa: "هر رسید، مصرف، قرضه یا حواله که با نرخ خالی ذخیره شود، نرخ امروز همان ارز را می‌گیرد."
+        - id: receive_payment
+          title:   { en: Take a payment from a customer, fa: گرفتن پول از مشتری }
+          summary: { en: "Cash, bank or hawala, in any of the three currencies.", fa: "نقد، بانک یا حواله، به هر یک از سه ارز." }
+          pages: [payments, customers]
+          roles: [accountant]
+          steps:
+            - en: "Open **Payments** and press **New**. Leave **Received** and **Customer**, and pick the customer."
+              fa: "**رسید و پرداخت** را باز کنید و **جدید** را بزنید. **دریافت شده** و **مشتری** را بگذارید و مشتری را انتخاب کنید."
+            - en: "Pick the **Currency** and the **Cash box** of that currency, the **Method**, and type the **Amount**."
+              fa: "**ارز** و **صندوق** همان ارز، **طریقه** را انتخاب کنید و **مبلغ** را بنویسید."
+            - en: "Press **Save**, then **Print** for the voucher with a customer copy and an office copy."
+              fa: "**ذخیره** را بزنید، بعد **چاپ** را برای رسید با نسخه مشتری و نسخه دفتر."
+          tips:
+            - en: "The customer's balance, the cash book and the journal are all written the moment it is saved."
+              fa: "بیلانس مشتری، دفتر صندوق و روزنامچه همه در لحظه ذخیره ثبت می‌شوند."
+        - id: pay_out
+          title:   { en: "Pay a tanker owner, a driver or a depot", fa: "پرداخت به مالک تانکر، دریور یا دیپو" }
+          summary: { en: "Settle freight, allowances and fuel bills.", fa: "تصفیه کرایه، حق‌السفر و قیمت تیل." }
+          pages: [payments, tanker_owners, drivers, depots]
+          roles: [accountant]
+          steps:
+            - en: "In **Payments** press **New** and choose **Paid out**."
+              fa: "در **رسید و پرداخت** **جدید** را بزنید و **پرداخت شده** را انتخاب کنید."
+            - en: "Set **Party type** to tanker owner, driver or depot, and pick who."
+              fa: "**نوع طرف حساب** را مالک تانکر، دریور یا دیپو بگذارید و شخص را انتخاب کنید."
+            - en: "Choose the currency, cash box and amount, and **Save**. Their balance of **We owe** goes down."
+              fa: "ارز، صندوق و مبلغ را انتخاب و **ذخیره** کنید. **قابل پرداخت** آن‌ها کم می‌شود."
+        - id: expenses
+          title:   { en: Record an expense, fa: ثبت مصرف }
+          summary: { en: "Tanker fuel, repairs, tolls, a driver's road money, the office.", fa: "تیل تانکر، ترمیم، محصول راه، پول راه دریور و مصارف دفتر." }
+          pages: [expenses, tankers]
+          roles: [accountant]
+          steps:
+            - en: "Open **Expenses** and press **New**."
+              fa: "**مصارف** را باز کنید و **جدید** را بزنید."
+            - en: "Choose the **Category**, and the **Tanker** (and **Driver**) it was for, then the currency, cash box and amount."
+              fa: "**نوع مصرف**، **تانکر** (و **دریور**) مربوط، بعد ارز، صندوق و مبلغ را انتخاب کنید."
+            - en: "Write a short **Description** and **Save**."
+              fa: "یک **شرح** کوتاه بنویسید و **ذخیره** کنید."
+          tips:
+            - en: "A **Driver advance** is not a cost: it is taken off what the driver is owed for trips."
+              fa: "**پیش‌پرداخت دریور** مصرف نیست: از حق‌السفر دریور کسر می‌شود."
+        - id: loans
+          title:   { en: Give a loan and take repayments, fa: دادن قرضه و گرفتن اقساط }
+          summary: { en: "Loans to customers, drivers and tanker owners.", fa: "قرضه به مشتریان، دریوران و مالکان تانکر." }
+          pages: [loans, loan_repayments]
+          roles: [accountant]
+          steps:
+            - en: "Open **Loans**, press **New**, choose the **Party type** and the person, the **Due date**, currency, cash box and amount, and **Save**."
+              fa: "**قرضه‌ها** را باز کنید، **جدید** را بزنید، **نوع طرف حساب** و شخص، **تاریخ سررسید**، ارز، صندوق و مبلغ را انتخاب و **ذخیره** کنید."
+            - en: "For each instalment open **Loan repayments**, press **New**, pick the loan and a cash box of the loan's currency, and type the amount."
+              fa: "برای هر قسط **بازپرداخت قرضه** را باز کنید، **جدید** را بزنید، قرضه و صندوقی به ارز همان قرضه را انتخاب کنید و مبلغ را بنویسید."
+            - en: "The loan's page shows what is **Repaid** and **Remaining**; the **Overdue** tab lists loans past their date."
+              fa: "صفحه قرضه مقدار **بازپرداخت شده** و **باقی** را نشان می‌دهد؛ برگه **معیاد گذشته** قرضه‌های گذشته از تاریخ را نشان می‌دهد."
+        - id: correct_mistake
+          title:   { en: Correct a mistake, fa: اصلاح اشتباه }
+          summary: { en: "Money records are not edited: cancel and enter again.", fa: "اسناد پولی ویرایش نمی‌شوند: لغو کنید و دوباره ثبت کنید." }
+          pages: [payments, expenses, loans, loan_repayments]
+          roles: [accountant]
+          steps:
+            - en: "Open the wrong payment, expense, loan or repayment and press its cancel button, for example **Cancel payment**."
+              fa: "رسید، مصرف، قرضه یا قسط اشتباه را باز کنید و دکمه لغو آن را بزنید، مثلاً **لغو رسید**."
+            - en: "The reversal is written into the balance, the cash book and the journal, dated today."
+              fa: "برگشت آن در بیلانس، دفتر صندوق و روزنامچه به تاریخ امروز ثبت می‌شود."
+            - en: "Enter it again correctly."
+              fa: "دوباره آن را درست ثبت کنید."
+        - id: statement
+          title:   { en: Print a customer statement, fa: چاپ صورت حساب مشتری }
+          summary: { en: "Every loading, shortage and payment with a running balance.", fa: "هر بارگیری، کمبود و پرداخت با بیلانس جاری." }
+          pages: [customer_ledger, customers]
+          steps:
+            - en: "Open **Customer statements**."
+              fa: "**صورت حساب مشتریان** را باز کنید."
+            - en: "In the filters choose the **Customer** and the dates."
+              fa: "در فلترها **مشتری** و تاریخ‌ها را انتخاب کنید."
+            - en: "The list shows the balance after each line, what was brought forward and the closing balance. Press **Print**, or **Export** for Excel."
+              fa: "لیست بیلانس بعد از هر ردیف، مانده از قبل و مانده پایانی را نشان می‌دهد. **چاپ** یا برای اکسل **صادر کردن** را بزنید."
+          tips:
+            - en: "Tanker owners, drivers and depots have the same statements under **Ledgers**."
+              fa: "مالکان تانکر، دریوران و دیپوها همین صورت حساب را در **دفاتر حساب** دارند."
+
+    - title: { en: Fleet, fa: ناوگان }
+      icon: truck
+      topics:
+        - id: add_tanker
+          title:   { en: Add a tanker and its driver, fa: اضافه کردن تانکر و دریور }
+          summary: { en: "Plate, capacity, owner, freight rate and the usual driver.", fa: "پلیت، ظرفیت، مالک، نرخ کرایه و دریور مقرر." }
+          pages: [tankers, drivers, tanker_owners]
+          roles: [depot_staff]
+          steps:
+            - en: "Add the driver first in **Drivers** with **New**: phone, tazkira, licence and its expiry."
+              fa: "اول دریور را در **دریوران** با **جدید** اضافه کنید: شماره تماس، تذکره، لایسنس و تاریخ ختم آن."
+            - en: "In **Tankers** press **New**: **Plate no.**, **Capacity (liters)**, **Ownership**, the **Tanker owner** for a hired tanker, the **Assigned driver** and the **Freight (USD per unit)**."
+              fa: "در **تانکرها** **جدید** را بزنید: **نمبر پلیت**، **ظرفیت (لیتر)**، **ملکیت**، **مالک تانکر** برای تانکر کرایی، **دریور مقرر** و **کرایه (دالر فی واحد)**."
+          tips:
+            - en: "A tanker's page shows its trip history, papers and expenses."
+              fa: "صفحه هر تانکر تاریخچه سفرها، اسناد و مصارف آن را نشان می‌دهد."
+        - id: papers
+          title:   { en: Papers and licences that expire, fa: اسناد و لایسنس‌های رو به ختم }
+          summary: { en: "Registration, insurance, permits - with a warning 30 days ahead.", fa: "جواز سیر، بیمه و جوازها - با هشدار ۳۰ روز قبل." }
+          pages: [tanker_documents, drivers, notifications]
+          roles: [depot_staff]
+          steps:
+            - en: "Open **Tanker papers**, press **New**, pick the tanker and the **Paper**, and enter its **Expiry date**. Attach a scan if you have one."
+              fa: "**اسناد تانکرها** را باز کنید، **جدید** را بزنید، تانکر و **نوع سند** را انتخاب کنید و **تاریخ ختم** را بنویسید. اگر اسکن دارید ضمیمه کنید."
+            - en: "The **Expiring** tab lists everything that ends within 30 days, and a notification arrives each morning."
+              fa: "برگه **رو به ختم** همه اسنادی را که تا ۳۰ روز ختم می‌شوند نشان می‌دهد و هر صبح اطلاعیه می‌آید."
+
+    - title: { en: Setup and reports, fa: تنظیمات و گزارش‌ها }
+      icon: chart-bar
+      topics:
+        - id: prices
+          title:   { en: Change a product's price, fa: تغییر نرخ محصول }
+          summary: { en: "The price list keeps every change.", fa: "نرخنامه هر تغییر را نگه می‌دارد." }
+          pages: [prices, products, "page:setup"]
+          roles: [accountant]
+          steps:
+            - en: "Open **Price list** (in **Setup**) and press **New**."
+              fa: "**نرخنامه** را (در **تنظیمات پایه**) باز کنید و **جدید** را بزنید."
+            - en: "Pick the product, the **Effective from** date, the **Sale price (USD)** and the **Cost price (USD)**, and **Save**."
+              fa: "محصول، **تاریخ اعتبار**، **نرخ فروش (دالر)** و **نرخ خرید (دالر)** را انتخاب و **ذخیره** کنید."
+          tips:
+            - en: "New orders take the newest price; orders already issued keep theirs."
+              fa: "حواله‌های جدید نرخ جدید را می‌گیرند؛ حواله‌های صادرشده نرخ خود را نگه می‌دارند."
+        - id: reports
+          title:   { en: "Reports, PDF and Excel", fa: "گزارش‌ها، PDF و اکسل" }
+          summary: { en: "Loading, sales, balances, loans, trips, shortage and profit.", fa: "بارگیری، فروش، بیلانس‌ها، قرضه‌ها، سفرها، کمبود و مفاد." }
+          pages: [reports, dashboard, accounting]
+          steps:
+            - en: "Open **Reports** and pick one, for example **Daily loading report** or **Customer balances (receivables)**."
+              fa: "**گزارش‌ها** را باز کنید و یکی را انتخاب کنید، مثلاً **گزارش روزانه بارگیری** یا **بیلانس مشتریان (قابل دریافت)**."
+            - en: "Narrow it with the filters: dates, depot, product, customer."
+              fa: "با فلترها محدود کنید: تاریخ، دیپو، محصول، مشتری."
+            - en: "**Export** gives Excel; **Print** gives paper or a PDF."
+              fa: "**صادر کردن** فایل اکسل می‌دهد؛ **چاپ** کاغذ یا PDF."
+          tips:
+            - en: "**Accounting** has the income statement and balance sheet: the full profit after every expense."
+              fa: "**حسابداری** صورت عواید و بیلانس‌شیت را دارد: مفاد کامل بعد از همه مصارف."
+        - id: cash_boxes
+          title:   { en: Cash boxes and the cash book, fa: صندوق‌ها و دفتر صندوق }
+          summary: { en: "Each box keeps its own currency.", fa: "هر صندوق ارز خود را نگه می‌دارد." }
+          pages: [cash_book, cash_accounts]
+          steps:
+            - en: "**Cash boxes** (in **Setup**) shows each box's balance in its own currency and in dollars."
+              fa: "**صندوق‌ها و حساب‌ها** (در **تنظیمات پایه**) بیلانس هر صندوق را به ارز خودش و به دالر نشان می‌دهد."
+            - en: "**Cash book** lists every movement. Filter it by one box to read that box's running balance."
+              fa: "**دفتر صندوق** هر حرکت را نشان می‌دهد. آن را به یک صندوق فلتر کنید تا بیلانس جاری همان صندوق را ببینید."

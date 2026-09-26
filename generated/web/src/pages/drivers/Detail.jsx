@@ -53,7 +53,7 @@ const RELATED = [
     table: "trips",
     title: "Trips",
     columns: [
-      { key: "trip_no", labelKey: "trips.trip_no", label: "Trip No", kind: "sequence", numeric: false },
+      { key: "trip_no", labelKey: "trips.trip_no", label: "Trip No", kind: "string", numeric: false },
       { key: "loading_order_label", labelKey: "trips.loading_order", label: "Loading Order", kind: "string", numeric: false },
       { key: "tanker_label", labelKey: "trips.tanker", label: "Tanker", kind: "string", numeric: false },
       { key: "driver_label", labelKey: "trips.driver", label: "Driver", kind: "string", numeric: false },

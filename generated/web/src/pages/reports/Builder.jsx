@@ -960,7 +960,7 @@ const TABLES = [
     name: "trips",
     label: "Trips",
     columns: [
-      { key: "trip_no", label: "Trip No", kind: "sequence" },
+      { key: "trip_no", label: "Trip No", kind: "string" },
       { key: "loading_order_label", label: "Loading Order", kind: "string" },
       { key: "tanker_label", label: "Tanker", kind: "string" },
       { key: "driver_label", label: "Driver", kind: "string" },
@@ -974,7 +974,7 @@ const TABLES = [
       { key: "billed_usd", label: "Billed Usd", kind: "decimal" },
     ],
     exportable: ["trip_no", "loading_order_label", "tanker_label", "driver_label", "status", "load_date", "loaded_qty", "unload_date", "delivered_qty", "shortage_qty", "shortage_percent", "billed_usd"],
-    sortKeys: ["id", "allowance_percent", "delivered_qty", "departed_on", "driver_allowance", "freight_rate", "load_date", "loaded_qty", "note", "planned_qty", "seal_no", "status", "trip_no", "unload_date", "driver_id", "loading_order_id", "tanker_id", "created_at", "updated_at", "billed_qty", "billed_usd", "cost_usd", "days_on_road", "excess_loss_qty", "freight_usd", "open_flag", "road_flag", "shortage_charge_usd", "shortage_percent", "shortage_qty", "driver_label", "loading_order_label", "tanker_label"],
+    sortKeys: ["id", "allowance_percent", "delivered_qty", "departed_on", "driver_allowance", "freight_rate", "load_date", "loaded_qty", "note", "planned_qty", "seal_no", "status", "unload_date", "driver_id", "loading_order_id", "tanker_id", "created_at", "updated_at", "billed_qty", "billed_usd", "cost_usd", "days_on_road", "excess_loss_qty", "freight_usd", "open_flag", "road_flag", "shortage_charge_usd", "shortage_percent", "shortage_qty", "trip_no", "driver_label", "loading_order_label", "tanker_label"],
     searchable: true,
     filters: [
       {

@@ -26,11 +26,12 @@ export const DATE_STYLES = ['short', 'long', 'iso'];
 // first. A stored style or accent from before looks is ignored rather
 // than migrated - a look moves every one of those at once.
 export const THEMES = ["brand", "clarity", "ocean", "forest", "sunset", "graphite", "midnight", "aurora", "royal"];
+export const CALENDARS = ['jalali', 'gregorian'];
 
 const DEFAULTS = {
   // Which numerals dates and numbers are written in. `native` means the
   // ones the active language actually uses - Persian-Indic for Persian.
-  digits: "latin",
+  digits: "native",
   // Whether the reader picked the digits themselves. Until they do,
   // `native` follows the page: Persian-Indic on a Dari or Pashto page,
   // Latin on an English one - an English screen full of ۱۲۳ reads as a
@@ -41,6 +42,12 @@ const DEFAULTS = {
   // database.
   dateStyle: 'short',
   theme: "brand",
+  // Which calendar dates are WRITTEN in. Never which calendar they are
+  // stored in - that is ISO Gregorian, always, and nothing here can
+  // change it. The schema chose this starting value; the reader can
+  // move it, because "which calendar can you read at a glance" is a
+  // fact about the reader.
+  calendar: "jalali",
 };
 
 function read() {
@@ -53,6 +60,7 @@ function read() {
       digitsChosen: parsed.digitsChosen === true,
       dateStyle: DATE_STYLES.includes(parsed.dateStyle) ? parsed.dateStyle : DEFAULTS.dateStyle,
       theme: THEMES.includes(parsed.theme) ? parsed.theme : DEFAULTS.theme,
+      calendar: CALENDARS.includes(parsed.calendar) ? parsed.calendar : DEFAULTS.calendar,
     };
   } catch {
     return DEFAULTS;

@@ -215,9 +215,9 @@ const TARGETS = [
   {
     table: "trips",
     title: "Trips",
-    labelExpr: "trip_no",
+    labelExpr: "((COALESCE(CAST('TR-' AS TEXT), '') || COALESCE(CAST(trips.id AS TEXT), '')))",
     subtitleExpr: "seal_no",
-    columns: ["trip_no", "seal_no", "note", "(SELECT plate_no FROM tankers WHERE id = trips.tanker_id)", "(SELECT name FROM drivers WHERE id = trips.driver_id)", "(SELECT ((COALESCE(CAST(loading_orders.order_no AS TEXT), '') || COALESCE(CAST(' - ' AS TEXT), '') || COALESCE(CAST((SELECT products.name FROM products WHERE products.id = loading_orders.product_id) AS TEXT), '') || COALESCE(CAST(' - ' AS TEXT), '') || COALESCE(CAST((SELECT customers.name FROM customers WHERE customers.id = loading_orders.customer_id) AS TEXT), ''))) FROM loading_orders WHERE id = trips.loading_order_id)"],
+    columns: ["seal_no", "note", "(SELECT plate_no FROM tankers WHERE id = trips.tanker_id)", "(SELECT name FROM drivers WHERE id = trips.driver_id)", "(SELECT ((COALESCE(CAST(loading_orders.order_no AS TEXT), '') || COALESCE(CAST(' - ' AS TEXT), '') || COALESCE(CAST((SELECT products.name FROM products WHERE products.id = loading_orders.product_id) AS TEXT), '') || COALESCE(CAST(' - ' AS TEXT), '') || COALESCE(CAST((SELECT customers.name FROM customers WHERE customers.id = loading_orders.customer_id) AS TEXT), ''))) FROM loading_orders WHERE id = trips.loading_order_id)"],
     companyScoped: false,
 
   },

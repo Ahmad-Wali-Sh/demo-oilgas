@@ -18,7 +18,7 @@ import { formatDate, formatDateTime, formatDecimal } from '../../format.js';
 import { IconCheck } from '@tabler/icons-react';
 import { LOOKS, styleTokens } from '../../theme.js';
 import { LANGUAGES, useLanguage, useT } from '../../i18n.jsx';
-import { DATE_STYLES, DIGIT_STYLES, setPref, usePrefs } from '../../prefs.js';
+import { CALENDARS, DATE_STYLES, DIGIT_STYLES, setPref, usePrefs } from '../../prefs.js';
 
 // The look is read once, when the application loads, because every page
 // is drawn from it - so a change reloads rather than half-applying. It
@@ -43,6 +43,20 @@ export default function Preferences() {
 
   return (
     <Stack gap="lg">
+
+      <Card {...styleTokens.surface}>
+        <SectionHeading
+          title={t('ui.language', 'Language')}
+          subtitle={t('ui.language_subtitle', 'Also sets the writing direction of the whole application.')}
+        />
+        <Select
+          maw={280}
+          data={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))}
+          value={lang}
+          onChange={(v) => v && setLang(v)}
+          allowDeselect={false}
+        />
+      </Card>
 
       <Card {...styleTokens.surface}>
         <SectionHeading
@@ -92,6 +106,22 @@ export default function Preferences() {
         />
 
         <Stack gap="lg">
+          {/* The calendar is the reader's, not the app's. What is STORED
+              is ISO Gregorian whichever is chosen here - this only
+              changes how a date is written and how a typed one is read
+              back. A single field can still be switched on its own, from
+              the small toggle inside it. */}
+          <Radio.Group
+            label={t('ui.calendar', 'Calendar')}
+            value={prefs.calendar}
+            onChange={(v) => setPref('calendar', v)}
+          >
+            <Group gap="lg" mt="xs">
+              {CALENDARS.map((cal) => (
+                <Radio key={cal} value={cal} label={t(`ui.calendar_${cal}`, cal)} />
+              ))}
+            </Group>
+          </Radio.Group>
 
           <Radio.Group
             label={t('ui.date_format', 'Date format')}

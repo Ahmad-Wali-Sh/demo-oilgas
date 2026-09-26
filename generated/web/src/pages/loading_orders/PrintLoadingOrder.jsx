@@ -57,7 +57,7 @@ const META_1 = [
 ];
 
 const LINES_2 = [
-  { key: "trip_no", labelKey: "trips.trip_no", label: "Trip No", kind: "sequence", numeric: false },
+  { key: "trip_no", labelKey: "trips.trip_no", label: "Trip No", kind: "string", numeric: false },
   { key: "tanker_label", labelKey: "trips.tanker", label: "Tanker", kind: "string", numeric: false },
   { key: "driver_label", labelKey: "trips.driver", label: "Driver", kind: "string", numeric: false },
   { key: "planned_qty", labelKey: "trips.planned_qty", label: "Planned Qty", kind: "decimal", numeric: true },

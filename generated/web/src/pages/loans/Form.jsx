@@ -29,7 +29,7 @@ import DateField from '../../components/DateField.jsx';
 import DateTimeField from '../../components/DateTimeField.jsx';
 import LookupSelect from '../../components/LookupSelect.jsx';
 import { notifications } from '@mantine/notifications';
-import { IconAlertTriangle, IconArrowBackUp, IconCircleX, IconCoins, IconDeviceFloppy, IconPlus, IconTrash, IconX } from '@tabler/icons-react';
+import { IconAlertTriangle, IconArrowBackUp, IconCircleX, IconCoins, IconDeviceFloppy, IconPlus, IconPrinter, IconTrash, IconX } from '@tabler/icons-react';
 import { apiDelete, apiGet, apiPost, apiPut } from '../../api/client.js';
 import { formatValue } from '../../format.js';
 import { styleTokens } from '../../theme.js';
@@ -520,6 +520,17 @@ function LoansFormInner({ initial, record, isNew, id, navigate, queryClient, emb
               >
                 {t('ui.cancel', 'Cancel')}
               </Button>
+              {!isNew && !embedded && (
+                <Button
+                  component="a"
+                  href={`/loans/${id}/print`}
+                  target="_blank"
+                  variant="default"
+                  leftSection={<IconPrinter size={16} />}
+                >
+                  {t('ui.print', 'Print')}
+                </Button>
+              )}
               {form.isDirty() && (
                 <Text size="sm" c="dimmed">
                   {t('ui.unsaved_changes', 'Unsaved changes')}

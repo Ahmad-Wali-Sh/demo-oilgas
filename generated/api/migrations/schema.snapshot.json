@@ -562,7 +562,6 @@
         "planned_qty REAL CHECK(planned_qty \u003e= 0) DEFAULT 0",
         "seal_no TEXT",
         "status TEXT CHECK(status IN ('issued', 'loaded', 'in_transit', 'unloaded', 'closed', 'cancelled')) NOT NULL DEFAULT 'issued'",
-        "trip_no TEXT NOT NULL UNIQUE",
         "unload_date TEXT",
         "driver_id INTEGER REFERENCES drivers(id) ON DELETE RESTRICT",
         "loading_order_id INTEGER REFERENCES loading_orders(id) ON DELETE RESTRICT",
