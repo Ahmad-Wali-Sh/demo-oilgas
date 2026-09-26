@@ -1590,7 +1590,7 @@ tables:
     page: board
     board:
       column_field: status
-      card: { title: tanker, subtitle: loading_order, badge: loaded_qty, meta: [driver, load_date] }
+      card: { title: tanker, subtitle: loading_order, badge: planned_qty, meta: [driver, load_date] }
       order: id
     columns:
       planned_qty:       { type: decimal, default: 0, min: 0 }

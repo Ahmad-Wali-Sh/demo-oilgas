@@ -268,9 +268,9 @@ function Card({ row, draggable, dragging, onDragStart, onDragEnd, onOpen }) {
         <Text fw={600} size="sm" lineClamp={2}>
           {cardValue(t, row.tanker_label, "string", "trips.tanker") || `#${row.id}`}
         </Text>
-        {row.loaded_qty !== null && row.loaded_qty !== undefined && (
+        {row.planned_qty !== null && row.planned_qty !== undefined && (
           <Badge variant="light" size="sm" style={{ flex: 'none' }}>
-            {cardValue(t, row.loaded_qty, "decimal", "trips.loaded_qty")}
+            {cardValue(t, row.planned_qty, "decimal", "trips.planned_qty")}
           </Badge>
         )}
       </Group>
