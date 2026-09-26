@@ -1,132 +1,2105 @@
-# The smallest complete demo app: an appointment book for a small
-# practice - clients, services, and appointments on a calendar that move
-# from booked to done. Copy this file to start a new demo and replace the
-# tables; the top of it (database, features, auth, roles) is the part every
-# demo shares.
+# Oil & Gas Loading - the public demo at oilgas.sharifylabs.com.
 #
-#   appgen validate -f app.yaml
-#   appgen generate -f app.yaml -o generated --target linux
+# A petroleum exporter's loading desk. Customers buy fuel on a loading
+# order (the hawala): a quantity of one product, at a price, from a depot,
+# to a destination. Tankers are assigned to the order one trip at a time,
+# so a large order is loaded over many trips and the order always knows
+# what is left. Each trip travels issued -> loaded -> in transit ->
+# unloaded -> closed, and the money follows it:
 #
-# What makes it a demo rather than an app somebody is sold:
-#   - database: postgres     it runs on a server, reset from a snapshot
-#   - features.demo: true    the shared seeded logins cannot be changed
-#   - no features.license    a public demo has no machine to activate
-#   - seeded logins          quoted, because `$` breaks shells and YAML tools
+#   loaded     the customer is charged for the loaded quantity at the
+#              order's price, and the depot is owed its cost
+#   unloaded   the customer is credited for any shortage (or charged for
+#              an excess), so what they pay for is what arrived; a hired
+#              tanker's owner is owed the freight, less the value of any
+#              shortage beyond the trip's tolerance; the driver is owed
+#              the trip allowance
+#
+# Money is kept in US dollars. A payment, expense or loan is written in
+# the currency of the cash box it goes through (USD, AFN or IRR) at the
+# rate of the day: "1 USD = 70.40 AFN", the way the market quotes it. The
+# daily rates are entered once each morning; a rate left empty on a form
+# is taken from them.
+#
+# Every party has a ledger with a running balance (customers, depots,
+# tanker owners, drivers), every cash box a cash book, and every posting
+# lands in a double-entry journal. A posted payment, expense or loan is
+# not edited: it is cancelled, which writes the reversal, and entered
+# again.
+#
+# Demo build: PostgreSQL, features.demo (the shared logins cannot be
+# changed), no licence. demo/activity.py makes six weeks of trading
+# through the API after a fresh database.
 
 app: oilgas
 database: postgres
 
 features:
+  defaults: true
   auth: true
   permissions: true
+  actions: true
+  audit: true
+  accounting: true
+  notifications: true
+  import: true
   demo: true
 
 theme:
-  primary: "#0E7490"
+  primary: "#B45309"
+  secondary: "#0F766E"
   radius: md
   mode: light
   font: inter
+  font_arabic: vazirmatn
 
-ui:
-  nav: side
-  style: modern
-  groups:
-    - label: Diary
-      icon: calendar
-      links: [dashboard]
-      tables: [appointments, clients]
-    - label: Setup
-      icon: settings
-      collapsed: true
-      tables: [services]
-      links: [reports, settings]
+settings:
+  public: [app_name, logo]
+  fields:
+    app_name:      { type: string, default: "Aryana Petroleum" }
+    legal_name:    { type: string, default: "Aryana Petroleum Trading Co." }
+    logo:          { type: image, accept: [png, jpg, webp], max_size: 1MB }
+    address:       { type: text, default: "Herat - Islam Qala road, Herat, Afghanistan" }
+    phone:         { type: string, default: "+93 700 000 000" }
+    email:         { type: string }
+    tax_id:        { type: string }
+    order_terms:   { type: text, default: "Valid for loading until the date shown. Quantities are measured at the depot; shortage in transit beyond tolerance is charged to the carrier." }
+    receipt_note:  { type: text, default: "Thank you. Keep this receipt for your records." }
 
 auth:
   table: users
   identity: username
   password_field: password
   seed:
-    - { username: admin, password: "admin$8", role: admin, name: Owner }
-    - { username: desk,  password: "desk$8",  role: desk,  name: Front Desk }
+    - { username: admin,    password: "admin$8",    role: admin,       name: "Owner" }
+    - { username: accounts, password: "accounts$8", role: accountant,  name: "Accountant" }
+    - { username: depot,    password: "depot$8",    role: depot_staff, name: "Depot Clerk" }
+    - { username: viewer,   password: "viewer$8",   role: viewer,      name: "Viewer" }
+
+audit:
+  tables: "*"
+  events: [create, update, delete]
+
+notifications:
+  retain_days: 90
+
+accounting:
+  currency: USD
+  accounts:
+    "1000": { name: "Cash box (USD)",               type: asset }
+    "1010": { name: "Cash box (AFN)",               type: asset }
+    "1020": { name: "Cash box (IRR)",               type: asset }
+    "1030": { name: "Bank account (USD)",           type: asset }
+    "1040": { name: "Hawala / money exchanger",     type: asset }
+    "1200": { name: "Customers receivable",         type: asset }
+    "1400": { name: "Loans receivable",             type: asset }
+    "2000": { name: "Payable to tanker owners",     type: liability }
+    "2100": { name: "Payable to drivers",           type: liability }
+    "2200": { name: "Payable to depots",            type: liability }
+    "3000": { name: "Owner's capital",              type: equity }
+    "4000": { name: "Fuel sales",                   type: revenue }
+    "4200": { name: "Shortage charged to carriers", type: revenue }
+    "5000": { name: "Cost of fuel sold",            type: expense }
+    "5100": { name: "Freight",                      type: expense }
+    "5200": { name: "Driver trip allowances",       type: expense }
+    "6000": { name: "Tanker expenses",              type: expense }
+    "6100": { name: "Tanker fuel",                  type: expense, parent: "6000" }
+    "6200": { name: "Tanker repairs and tyres",     type: expense, parent: "6000" }
+    "6300": { name: "Tolls, customs and permits",   type: expense, parent: "6000" }
+    "6500": { name: "Office expenses",              type: expense }
+    "6510": { name: "Rent",                         type: expense, parent: "6500" }
+    "6520": { name: "Salaries",                     type: expense, parent: "6500" }
+    "6590": { name: "Other expenses",               type: expense, parent: "6500" }
+  # The cash boxes as they stood when the books were opened, in dollars
+  # at that day's rates (AFN 70.50, IRR 1,050,000). The boxes' own
+  # opening balances, in their own currencies, are on cash_accounts.
+  opening:
+    - date: "2026-08-01"
+      memo: "Books opened"
+      lines:
+        - { account: "1000", debit: 180000 }
+        - { account: "1010", debit: 35460.99 }
+        - { account: "1020", debit: 9523.81 }
+        - { account: "1030", debit: 420000 }
+        - { account: "1040", debit: 60000 }
+        - { account: "3000", credit: 704984.80 }
+
+ui:
+  nav: side
+  style: soft
+  density: comfortable
+  groups:
+    - label: Loading
+      icon: gas-station
+      links: [dashboard]
+      tables: [loading_orders, trips, customers, products]
+    - label: Fleet
+      icon: truck
+      tables: [tankers, drivers, tanker_owners, tanker_documents, expenses]
+    - label: Money
+      icon: wallet
+      tables: [payments, loans, loan_repayments, rate_history, cash_book]
+    - label: Ledgers
+      icon: book
+      collapsed: true
+      tables: [customer_ledger, depot_ledger, owner_ledger, driver_ledger]
+    - label: Reports and setup
+      icon: chart-bar
+      collapsed: true
+      links: [reports, accounting, page:setup, audit, notifications, settings, users]
+
+pages:
+  setup:
+    title: Setup
+    icon: database
+    color: gray
+    description: Depots, price history, currencies and cash boxes - set up once, touched now and then.
+    tables: [depots, prices, currency_rates, cash_accounts]
 
 roles:
   admin:
     tables: "*"
-  desk:
+
+  accountant:
     tables:
-      appointments: { create: true, read: true, update: true, delete: false }
-      clients:      { create: true, read: true, update: true, delete: false }
-      services:     { read: true }
+      currency_rates:   { read: true, update: true }
+      rate_history:     { create: true, read: true, update: true, delete: false }
+      cash_accounts:    { create: true, read: true, update: true, delete: false }
+      cash_book:        { read: true }
+      products:         { read: true }
+      prices:           { create: true, read: true, update: true, delete: false }
+      depots:           { create: true, read: true, update: true, delete: false }
+      depot_ledger:     { read: true }
+      customers:        { create: true, read: true, update: true, delete: false }
+      customer_ledger:  { read: true }
+      tanker_owners:    { create: true, read: true, update: true, delete: false }
+      owner_ledger:     { read: true }
+      drivers:          { read: true }
+      driver_ledger:    { read: true }
+      tankers:          { read: true }
+      tanker_documents: { read: true }
+      loading_orders:   { read: true }
+      trips:            { read: true }
+      payments:         { create: true, read: true, update: true, delete: false }
+      expenses:         { create: true, read: true, update: true, delete: false }
+      loans:            { create: true, read: true, update: true, delete: false }
+      loan_repayments:  { create: true, read: true, update: true, delete: false }
+      users:            { read: own, update: own }
+
+  depot_staff:
+    areas: { accounting: false, audit: false, money: false }
+    tables:
+      currency_rates:   { read: true }
+      products:         { read: true }
+      prices:           { read: true }
+      depots:           { read: true }
+      customers:        { read: true }
+      tanker_owners:    { read: true }
+      drivers:          { create: true, read: true, update: true, delete: false }
+      tankers:          { create: true, read: true, update: true, delete: false }
+      tanker_documents: { create: true, read: true, update: true, delete: true }
+      loading_orders:   { create: true, read: true, update: true, delete: false }
+      trips:            { create: true, read: true, update: true, delete: true }
+      users:            { read: own, update: own }
+
+  viewer:
+    areas: { audit: false }
+    tables:
+      currency_rates:   { read: true }
+      rate_history:     { read: true }
+      cash_accounts:    { read: true }
+      cash_book:        { read: true }
+      products:         { read: true }
+      prices:           { read: true }
+      depots:           { read: true }
+      depot_ledger:     { read: true }
+      customers:        { read: true }
+      customer_ledger:  { read: true }
+      tanker_owners:    { read: true }
+      owner_ledger:     { read: true }
+      drivers:          { read: true }
+      driver_ledger:    { read: true }
+      tankers:          { read: true }
+      tanker_documents: { read: true }
+      loading_orders:   { read: true }
+      trips:            { read: true }
+      payments:         { read: true }
+      expenses:         { read: true }
+      loans:            { read: true }
+      loan_repayments:  { read: true }
+      users:            { read: own, update: own }
 
 tables:
-  clients:
-    columns:
-      name:  { type: string, required: true }
-      phone: { type: string, required: true, unique: true }
-    ui:
-      icon: user
-      label: name
-      list: [name, phone]
-      search: [name, phone]
-      sort: name
-    seed:
-      - { name: Sara Ahmadi, phone: "0700 100 200" }
-      - { name: Omid Sultani, phone: "0700 300 400" }
 
-  services:
-    columns:
-      name:    { type: string, required: true, unique: true }
-      minutes: { type: int, required: true, min: 5, default: 30 }
-      price:   { type: decimal, required: true, min: 0 }
-    ui:
-      icon: list-check
-      label: name
-      list: [name, minutes, price]
-      sort: name
-    seed:
-      - { name: Consultation, minutes: 30, price: 500 }
-      - { name: Follow-up, minutes: 15, price: 250 }
+  # ------------------------------------------------------------------
+  # CURRENCIES AND CASH
+  # ------------------------------------------------------------------
 
-  appointments:
-    page: calendar
-    calendar:
-      date_field: starts_at
-      title: client
-      color_field: status
+  # One row per currency, holding today's rate: how many of it buy one
+  # US dollar. The dollar is the base and stays at 1.
+  currency_rates:
     columns:
-      starts_at: { type: datetime, required: true, default: now }
-      status:    { type: enum, values: [booked, arrived, done, no_show], default: booked }
-      notes:     { type: text }
+      code:       { type: string, required: true, unique: true }
+      name:       { type: string, required: true }
+      per_usd:    { type: decimal, required: true, min: 0, default: 1 }
+      rate_date:  { type: date }
+      is_base:    { type: boolean, default: false }
+      is_default: { type: boolean, default: false }
     relations:
-      client:  { type: belongs_to, table: clients }
-      service: { type: belongs_to, table: services }
+      history: { type: has_many, table: rate_history, foreign_key: currency_id }
+    seed:
+      - { code: USD, name: "US dollar",    per_usd: 1,       rate_date: "2026-08-01", is_base: true,  is_default: true }
+      - { code: AFN, name: "Afghani",      per_usd: 70.5,    rate_date: "2026-08-01", is_base: false, is_default: false }
+      - { code: IRR, name: "Iranian rial", per_usd: 1050000, rate_date: "2026-08-01", is_base: false, is_default: false }
+    ui:
+      icon: currency-dollar
+      color: green
+      label: code
+      default: is_default
+      list: [code, name, per_usd, rate_date, is_base]
+      search: [code, name]
+      sort: code
+      filters:
+        - { field: is_base, type: boolean }
+
+  # The day's rates, one row per currency per day. Entering one moves the
+  # currency's rate, which every form left without a rate then takes.
+  rate_history:
+    columns:
+      rate_date: { type: date, required: true, default: today }
+      per_usd:   { type: decimal, required: true, min: 0 }
+      note:      { type: string }
+    relations:
+      currency: { type: belongs_to, table: currency_rates }
+    computed:
+      title: { expr: "concat(rate_date, ' ', currency.code)", type: string }
+    unique:
+      - [rate_date, currency]
+    actions:
+      on_create:
+        - guard: "new.per_usd > 0"
+          error: "A rate has to be more than zero."
+        - guard: "!currency.is_base"
+          error: "The US dollar is the base currency; its rate is always 1."
+        - when: "currency.rate_date == null || new.rate_date >= currency.rate_date"
+          do: update
+          table: currency_rates
+          where: "id == new.currency_id"
+          set:
+            per_usd:   "new.per_usd"
+            rate_date: "new.rate_date"
+    ui:
+      icon: arrows-exchange
+      color: green
+      label: title
+      form: [rate_date, currency, per_usd]
+      list: [rate_date, currency, per_usd, note]
+      search: [note, currency]
+      sort: rate_date
+      filters:
+        - { field: currency,  type: select }
+        - { field: rate_date, type: date_range }
+
+  cash_accounts:
+    columns:
+      name:            { type: string, required: true, unique: true }
+      kind:            { type: enum, values: [cash, bank, hawala], default: cash, required: true }
+      account_code:    { type: account, required: true }
+      opening_balance: { type: decimal, default: 0 }
+      is_default:      { type: boolean, default: false }
+      active:          { type: boolean, default: true }
+      note:            { type: string }
+    relations:
+      currency: { type: belongs_to, table: currency_rates }
+      entries:  { type: has_many, table: cash_book, foreign_key: cash_account_id }
+    computed:
+      balance:     { expr: "opening_balance + coalesce(sum(entries.net_amount), 0)", type: decimal }
+      balance_usd: { expr: "round((opening_balance + coalesce(sum(entries.net_amount), 0)) / currency.per_usd, 2)", type: decimal }
+    seed:
+      - { name: "Cash box (USD)",   kind: cash,   currency_id: 1, account_code: "1000", opening_balance: 180000,     is_default: true }
+      - { name: "Cash box (AFN)",   kind: cash,   currency_id: 2, account_code: "1010", opening_balance: 2500000,    is_default: false }
+      - { name: "Cash box (IRR)",   kind: cash,   currency_id: 3, account_code: "1020", opening_balance: 10000000000, is_default: false }
+      - { name: "Bank account",     kind: bank,   currency_id: 1, account_code: "1030", opening_balance: 420000,     is_default: false }
+      - { name: "Hawala - Sarafi Herat", kind: hawala, currency_id: 1, account_code: "1040", opening_balance: 60000, is_default: false }
+    ui:
+      icon: wallet
+      color: green
+      label: name
+      default: is_default
+      form: [name, kind, currency, account_code, opening_balance]
+      list: [name, kind, currency, balance, balance_usd, account_code, active]
+      search: [name]
+      sort: name
+      filters:
+        - { field: kind,     type: select }
+        - { field: currency, type: select }
+        - { field: active,   type: boolean }
+
+  # Every movement of every box, in the box's own currency, written by
+  # payments, expenses and loans.
+  cash_book:
+    columns:
+      entry_date:  { type: date, required: true }
+      doc_type:    { type: enum, values: [receipt, payment, expense, loan, repayment, cancellation, adjustment], default: adjustment, required: true }
+      doc_no:      { type: string }
+      description: { type: string }
+      cash_in:     { type: decimal, default: 0 }
+      cash_out:    { type: decimal, default: 0 }
+      amount_usd:  { type: decimal, default: 0 }
+    relations:
+      cash_account: { type: belongs_to, table: cash_accounts }
+    computed:
+      net_amount: { expr: "cash_in - cash_out", type: decimal }
+    ui:
+      icon: cash
+      color: green
+      label: doc_no
+      list: [entry_date, cash_account, doc_type, doc_no, description, cash_in, cash_out, net_amount, amount_usd]
+      search: [doc_no, description, cash_account]
+      sort: entry_date
+      running: { of: net_amount, order: entry_date }
+      summary:
+        totals: [cash_in, cash_out, net_amount]
+        by: [cash_account, doc_type]
+      filters:
+        - { field: cash_account, type: select }
+        - { field: doc_type,     type: select }
+        - { field: entry_date,   type: date_range }
+        - { field: doc_no,       type: contains }
+
+  # ------------------------------------------------------------------
+  # PRODUCTS AND DEPOTS
+  # ------------------------------------------------------------------
+
+  products:
+    columns:
+      code:          { type: sequence, format: "P-{###}", manual: allow }
+      name:          { type: string, required: true, unique: true }
+      unit:          { type: enum, values: [ton, liter, kg], default: ton, required: true }
+      density:       { type: decimal, min: 0 }
+      current_price: { type: decimal, default: 0, min: 0 }
+      current_cost:  { type: decimal, default: 0, min: 0 }
+      price_date:    { type: date }
+      active:        { type: boolean, default: true }
+      note:          { type: text }
+    relations:
+      prices: { type: has_many, table: prices, foreign_key: product_id }
+    computed:
+      margin_per_unit: { expr: "current_price - current_cost", type: decimal }
+      liters_per_ton:  { expr: "coalesce(density, 0) > 0 ? round(1000 / density, 0) : 0", type: decimal }
+    ui:
+      icon: droplet
+      color: orange
+      label: name
+      form: [name, unit, density, active, note]
+      list: [code, name, unit, density, current_price, current_cost, margin_per_unit, price_date, active]
+      search: [code, name]
+      sort: name
+      filters:
+        - { field: unit,   type: select }
+        - { field: active, type: boolean }
+
+  # The price list, with its history: every change is a row, and the
+  # newest one is the product's current price and cost (USD per unit).
+  prices:
+    columns:
+      effective_date: { type: date, required: true, default: today }
+      sale_price:     { type: decimal, required: true, min: 0 }
+      cost_price:     { type: decimal, default: 0, min: 0 }
+      note:           { type: string }
+    relations:
+      product: { type: belongs_to, table: products }
+    computed:
+      margin: { expr: "sale_price - cost_price", type: decimal }
+    actions:
+      on_create:
+        - guard: "new.sale_price > 0"
+          error: "A sale price has to be more than zero."
+        - when: "product.price_date == null || new.effective_date >= product.price_date"
+          do: update
+          table: products
+          where: "id == new.product_id"
+          set:
+            current_price: "new.sale_price"
+            current_cost:  "new.cost_price"
+            price_date:    "new.effective_date"
+    ui:
+      icon: tag
+      color: orange
+      label: effective_date
+      form: [product, effective_date, sale_price, cost_price, note]
+      list: [effective_date, product, sale_price, cost_price, margin, note]
+      search: [note, product]
+      sort: effective_date
+      filters:
+        - { field: product,        type: select }
+        - { field: effective_date, type: date_range }
+
+  depots:
+    page: detail
+    columns:
+      name:            { type: string, required: true, unique: true }
+      location:        { type: string }
+      contact_person:  { type: string }
+      phone:           { type: string }
+      opening_balance: { type: decimal, default: 0 }
+      is_default:      { type: boolean, default: false }
+      active:          { type: boolean, default: true }
+      note:            { type: text }
+    relations:
+      ledger_entries: { type: has_many, table: depot_ledger, foreign_key: depot_id }
+      loading_orders: { type: has_many, table: loading_orders, foreign_key: depot_id }
+    computed:
+      balance:     { expr: "coalesce(sum(ledger_entries.net_amount), 0)", type: decimal }
+      order_count: { expr: "count(loading_orders)", type: int }
+    actions:
+      on_create:
+        - when: "new.opening_balance != 0"
+          do: insert
+          table: depot_ledger
+          set:
+            depot_id:   "new.id"
+            entry_date: "today()"
+            doc_type:   "'opening'"
+            memo:       "'Opening balance'"
+            debit:      "new.opening_balance < 0 ? 0 - new.opening_balance : 0"
+            credit:     "new.opening_balance > 0 ? new.opening_balance : 0"
+        - when: "new.opening_balance > 0"
+          do: post
+          memo: "concat('Opening payable - ', new.name)"
+          lines:
+            - { account: "3000", debit:  "new.opening_balance" }
+            - { account: "2200", credit: "new.opening_balance" }
+    detail:
+      hero: [name, location, balance]
+      groups:
+        - { label: Contact, fields: [contact_person, phone, location] }
+        - { label: Account, fields: [opening_balance, balance, order_count, active] }
+        - { label: Notes,   fields: [note] }
+      related: [loading_orders, ledger_entries]
+    ui:
+      icon: building-factory-2
+      color: gray
+      label: name
+      default: is_default
+      list: [name, location, contact_person, phone, order_count, balance, active]
+      search: [name, location, contact_person, phone]
+      sort: name
+      filters:
+        - { field: active, type: boolean }
+
+  # ------------------------------------------------------------------
+  # PARTIES
+  # ------------------------------------------------------------------
+
+  customers:
+    page: detail
+    columns:
+      code:            { type: sequence, format: "C-{####}", manual: allow }
+      name:            { type: string, required: true }
+      company:         { type: string }
+      customer_type:   { type: enum, values: [buyer, broker, company], default: buyer, required: true }
+      phone:           { type: string }
+      address:         { type: text }
+      tax_id:          { type: string }
+      credit_limit:    { type: decimal, default: 0, min: 0 }
+      opening_balance: { type: decimal, default: 0 }
+      active:          { type: boolean, default: true }
+      notes:           { type: text }
+    relations:
+      ledger_entries: { type: has_many, table: customer_ledger, foreign_key: customer_id }
+      loading_orders: { type: has_many, table: loading_orders, foreign_key: customer_id }
+      loans:          { type: has_many, table: loans, foreign_key: customer_id }
+    computed:
+      balance:     { expr: "coalesce(sum(ledger_entries.net_amount), 0)", type: decimal }
+      credit_left: { expr: "credit_limit - coalesce(sum(ledger_entries.net_amount), 0)", type: decimal }
+      over_limit:  { expr: "credit_limit > 0 && coalesce(sum(ledger_entries.net_amount), 0) > credit_limit", type: boolean }
+      order_count: { expr: "count(loading_orders)", type: int }
+    actions:
+      on_create:
+        - when: "new.opening_balance != 0"
+          do: insert
+          table: customer_ledger
+          set:
+            customer_id: "new.id"
+            entry_date:  "today()"
+            doc_type:    "'opening'"
+            memo:        "'Opening balance'"
+            debit:       "new.opening_balance > 0 ? new.opening_balance : 0"
+            credit:      "new.opening_balance < 0 ? 0 - new.opening_balance : 0"
+        - when: "new.opening_balance > 0"
+          do: post
+          memo: "concat('Opening receivable - ', new.name)"
+          lines:
+            - { account: "1200", debit:  "new.opening_balance" }
+            - { account: "3000", credit: "new.opening_balance" }
+        - when: "new.opening_balance < 0"
+          do: post
+          memo: "concat('Opening advance - ', new.name)"
+          lines:
+            - { account: "3000", debit:  "0 - new.opening_balance" }
+            - { account: "1200", credit: "0 - new.opening_balance" }
+    detail:
+      hero: [name, company, balance]
+      groups:
+        - { label: Contact, fields: [code, customer_type, phone, address, tax_id] }
+        - { label: Credit,  fields: [credit_limit, credit_left, over_limit, opening_balance, active] }
+        - { label: Notes,   fields: [notes] }
+      related: [loading_orders, ledger_entries, loans]
+    ui:
+      icon: users
+      color: blue
+      label: name
+      form: [name, company, customer_type, phone, address, tax_id, credit_limit, opening_balance]
+      list: [code, name, company, customer_type, phone, order_count, balance, credit_limit, over_limit, active]
+      search: [code, name, company, phone, tax_id]
+      sort: name
+      filters:
+        - { field: customer_type, type: select }
+        - { field: active,        type: boolean }
+        - { field: over_limit,    type: boolean }
+        - { field: balance,       type: range }
+
+  tanker_owners:
+    page: detail
+    columns:
+      name:            { type: string, required: true }
+      phone:           { type: string }
+      id_no:           { type: string }
+      address:         { type: text }
+      opening_balance: { type: decimal, default: 0 }
+      active:          { type: boolean, default: true }
+      notes:           { type: text }
+    relations:
+      ledger_entries: { type: has_many, table: owner_ledger, foreign_key: tanker_owner_id }
+      tankers:        { type: has_many, table: tankers, foreign_key: tanker_owner_id }
+    computed:
+      balance:      { expr: "coalesce(sum(ledger_entries.net_amount), 0)", type: decimal }
+      tanker_count: { expr: "count(tankers)", type: int }
+    actions:
+      on_create:
+        - when: "new.opening_balance != 0"
+          do: insert
+          table: owner_ledger
+          set:
+            tanker_owner_id: "new.id"
+            entry_date:      "today()"
+            doc_type:        "'opening'"
+            memo:            "'Opening balance'"
+            debit:           "new.opening_balance < 0 ? 0 - new.opening_balance : 0"
+            credit:          "new.opening_balance > 0 ? new.opening_balance : 0"
+        - when: "new.opening_balance > 0"
+          do: post
+          memo: "concat('Opening payable - ', new.name)"
+          lines:
+            - { account: "3000", debit:  "new.opening_balance" }
+            - { account: "2000", credit: "new.opening_balance" }
+    detail:
+      hero: [name, phone, balance]
+      groups:
+        - { label: Contact, fields: [phone, id_no, address, active] }
+        - { label: Account, fields: [opening_balance, balance, tanker_count] }
+        - { label: Notes,   fields: [notes] }
+      related: [tankers, ledger_entries]
+    ui:
+      icon: user-star
+      color: indigo
+      label: name
+      list: [name, phone, id_no, tanker_count, balance, active]
+      search: [name, phone, id_no]
+      sort: name
+      filters:
+        - { field: active,  type: boolean }
+        - { field: balance, type: range }
+
+  drivers:
+    page: detail
+    columns:
+      name:           { type: string, required: true }
+      phone:          { type: string }
+      id_no:          { type: string }
+      license_no:     { type: string }
+      license_expiry: { type: date }
+      active:         { type: boolean, default: true }
+      notes:          { type: text }
+    relations:
+      ledger_entries: { type: has_many, table: driver_ledger, foreign_key: driver_id }
+      tankers:        { type: has_many, table: tankers, foreign_key: driver_id }
+      trips:          { type: has_many, table: trips, foreign_key: driver_id }
+    computed:
+      balance:           { expr: "coalesce(sum(ledger_entries.net_amount), 0)", type: decimal }
+      trip_count:        { expr: "count(trips)", type: int }
+      license_days_left: { expr: "license_expiry == null ? 9999 : days_between(today(), license_expiry)", type: int }
+      license_expiring:  { expr: "license_expiry != null && days_between(today(), license_expiry) <= 30", type: boolean }
+    detail:
+      hero: [name, phone, balance]
+      groups:
+        - { label: Identity, fields: [id_no, license_no, license_expiry, license_days_left, license_expiring, active] }
+        - { label: Account,  fields: [balance, trip_count] }
+        - { label: Notes,    fields: [notes] }
+      related: [tankers, trips, ledger_entries]
+    ui:
+      icon: id-badge-2
+      color: cyan
+      label: name
+      list: [name, phone, license_no, license_expiry, license_expiring, trip_count, balance, active]
+      search: [name, phone, id_no, license_no]
+      sort: name
+      filters:
+        - { field: active,           type: boolean }
+        - { field: license_expiring, type: boolean }
+        - { field: license_expiry,   type: date_range }
+
+  # ------------------------------------------------------------------
+  # LEDGERS - written by trips, payments, expenses; read as statements.
+  # Every figure in US dollars.
+  # ------------------------------------------------------------------
+
+  customer_ledger:
+    columns:
+      entry_date: { type: date, required: true }
+      doc_type:   { type: enum, values: [opening, loading, shortage, payment, cancellation, adjustment], default: adjustment, required: true }
+      doc_no:     { type: string }
+      memo:       { type: string }
+      debit:      { type: decimal, default: 0 }
+      credit:     { type: decimal, default: 0 }
+    relations:
+      customer: { type: belongs_to, table: customers }
+    computed:
+      net_amount: { expr: "debit - credit", type: decimal }
+    ui:
+      icon: file-analytics
+      color: blue
+      label: doc_no
+      list: [entry_date, customer, doc_type, doc_no, memo, debit, credit, net_amount]
+      search: [doc_no, memo, customer]
+      sort: entry_date
+      running: { of: net_amount, order: entry_date }
+      summary:
+        totals: [debit, credit, net_amount]
+        by: [doc_type]
+      filters:
+        - { field: customer,   type: select }
+        - { field: doc_type,   type: select }
+        - { field: entry_date, type: date_range }
+        - { field: doc_no,     type: contains }
+
+  depot_ledger:
+    columns:
+      entry_date: { type: date, required: true }
+      doc_type:   { type: enum, values: [opening, loading, payment, cancellation, adjustment], default: adjustment, required: true }
+      doc_no:     { type: string }
+      memo:       { type: string }
+      debit:      { type: decimal, default: 0 }
+      credit:     { type: decimal, default: 0 }
+    relations:
+      depot: { type: belongs_to, table: depots }
+    computed:
+      net_amount: { expr: "credit - debit", type: decimal }
+    ui:
+      icon: file-invoice
+      color: gray
+      label: doc_no
+      list: [entry_date, depot, doc_type, doc_no, memo, debit, credit, net_amount]
+      search: [doc_no, memo, depot]
+      sort: entry_date
+      running: { of: net_amount, order: entry_date }
+      summary:
+        totals: [debit, credit, net_amount]
+        by: [doc_type]
+      filters:
+        - { field: depot,      type: select }
+        - { field: doc_type,   type: select }
+        - { field: entry_date, type: date_range }
+
+  owner_ledger:
+    columns:
+      entry_date: { type: date, required: true }
+      doc_type:   { type: enum, values: [opening, freight, shortage, payment, cancellation, adjustment], default: adjustment, required: true }
+      doc_no:     { type: string }
+      memo:       { type: string }
+      debit:      { type: decimal, default: 0 }
+      credit:     { type: decimal, default: 0 }
+    relations:
+      tanker_owner: { type: belongs_to, table: tanker_owners }
+    computed:
+      net_amount: { expr: "credit - debit", type: decimal }
+    ui:
+      icon: file-invoice
+      color: indigo
+      label: doc_no
+      list: [entry_date, tanker_owner, doc_type, doc_no, memo, debit, credit, net_amount]
+      search: [doc_no, memo, tanker_owner]
+      sort: entry_date
+      running: { of: net_amount, order: entry_date }
+      summary:
+        totals: [debit, credit, net_amount]
+        by: [doc_type]
+      filters:
+        - { field: tanker_owner, type: select }
+        - { field: doc_type,     type: select }
+        - { field: entry_date,   type: date_range }
+
+  driver_ledger:
+    columns:
+      entry_date: { type: date, required: true }
+      doc_type:   { type: enum, values: [opening, allowance, advance, payment, cancellation, adjustment], default: adjustment, required: true }
+      doc_no:     { type: string }
+      memo:       { type: string }
+      debit:      { type: decimal, default: 0 }
+      credit:     { type: decimal, default: 0 }
+    relations:
+      driver: { type: belongs_to, table: drivers }
+    computed:
+      net_amount: { expr: "credit - debit", type: decimal }
+    ui:
+      icon: file-invoice
+      color: cyan
+      label: doc_no
+      list: [entry_date, driver, doc_type, doc_no, memo, debit, credit, net_amount]
+      search: [doc_no, memo, driver]
+      sort: entry_date
+      running: { of: net_amount, order: entry_date }
+      summary:
+        totals: [debit, credit, net_amount]
+        by: [doc_type]
+      filters:
+        - { field: driver,     type: select }
+        - { field: doc_type,   type: select }
+        - { field: entry_date, type: date_range }
+
+  # ------------------------------------------------------------------
+  # FLEET
+  # ------------------------------------------------------------------
+
+  tankers:
+    page: detail
+    columns:
+      plate_no:     { type: string, required: true, unique: true }
+      capacity:     { type: decimal, required: true, min: 0 }
+      ownership:    { type: enum, values: [own, hired], default: hired, required: true }
+      freight_rate: { type: decimal, default: 0, min: 0 }
+      make:         { type: string }
+      model_year:   { type: int }
+      active:       { type: boolean, default: true }
+      notes:        { type: text }
+    relations:
+      tanker_owner: { type: belongs_to, table: tanker_owners }
+      driver:       { type: belongs_to, table: drivers }
+      documents:    { type: has_many, table: tanker_documents, foreign_key: tanker_id }
+      trips:        { type: has_many, table: trips, foreign_key: tanker_id }
+      expenses:     { type: has_many, table: expenses, foreign_key: tanker_id }
+    computed:
+      trip_count:   { expr: "count(trips)", type: int }
+      on_the_road:  { expr: "coalesce(sum(trips.road_flag), 0) > 0", type: boolean }
+      papers_days_left: { expr: "coalesce(min(documents.days_left), 9999)", type: decimal }
+      docs_expiring: { expr: "coalesce(sum(documents.expiring_flag), 0)", type: decimal }
+    actions:
+      on_create:
+        - guard: "new.ownership == 'own' || new.tanker_owner_id != null"
+          error: "A hired tanker needs its owner."
+      on_update:
+        - guard: "new.ownership == 'own' || new.tanker_owner_id != null"
+          error: "A hired tanker needs its owner."
+    detail:
+      hero: [plate_no, driver, on_the_road]
+      groups:
+        - { label: Tanker,    fields: [capacity, make, model_year, active] }
+        - { label: Ownership, fields: [ownership, tanker_owner, freight_rate] }
+        - { label: Papers,    fields: [papers_days_left, docs_expiring, trip_count] }
+        - { label: Notes,     fields: [notes] }
+      related: [trips, documents, expenses]
+    ui:
+      icon: truck
+      color: orange
+      label: plate_no
+      form: [plate_no, capacity, ownership, tanker_owner, driver, freight_rate, make, model_year]
+      list: [plate_no, capacity, ownership, tanker_owner, driver, freight_rate, trip_count, on_the_road, papers_days_left, docs_expiring, active]
+      search: [plate_no, make, tanker_owner, driver]
+      sort: plate_no
+      filters:
+        - { field: ownership,    type: select }
+        - { field: tanker_owner, type: select }
+        - { field: driver,       type: select }
+        - { field: on_the_road,  type: boolean }
+        - { field: active,       type: boolean }
+
+  tanker_documents:
+    columns:
+      doc_type:    { type: enum, values: [registration, insurance, route_permit, fitness, customs_card, other], default: registration, required: true }
+      doc_no:      { type: string }
+      issued_on:   { type: date }
+      expiry_date: { type: date, required: true }
+      scan:        { type: file, accept: [pdf, png, jpg], max_size: 5MB }
+      note:        { type: string }
+    relations:
+      tanker: { type: belongs_to, table: tankers }
+    computed:
+      title:         { expr: "concat(tanker.plate_no, ' - ', coalesce(doc_no, '-'))", type: string }
+      days_left:     { expr: "days_between(today(), expiry_date)", type: int }
+      is_expired:    { expr: "is_past(expiry_date)", type: boolean }
+      expiring_soon: { expr: "days_between(today(), expiry_date) <= 30", type: boolean }
+      expiring_flag: { expr: "days_between(today(), expiry_date) <= 30 ? 1 : 0", type: int }
+    ui:
+      icon: file-certificate
+      color: yellow
+      label: title
+      form: [tanker, doc_type, doc_no, issued_on, expiry_date, scan, note]
+      list: [tanker, doc_type, doc_no, issued_on, expiry_date, days_left, expiring_soon, is_expired]
+      search: [doc_no, note, tanker]
+      sort: expiry_date
+      filters:
+        - { field: tanker,        type: select }
+        - { field: doc_type,      type: select }
+        - { field: expiring_soon, type: boolean }
+        - { field: is_expired,    type: boolean }
+        - { field: expiry_date,   type: date_range }
+      views:
+        - { label: Expiring, filter: { expiring_soon: true }, default: true }
+
+  # ------------------------------------------------------------------
+  # LOADING ORDERS AND TRIPS
+  # ------------------------------------------------------------------
+
+  # The hawala: one customer, one product, a quantity at a price, loaded
+  # at a depot for a destination. Its lines are the tanker trips that
+  # load it, so an order of 300 tons is ten trips and always knows how
+  # much is left. The order itself moves no money: each trip does, as it
+  # is loaded and unloaded.
+  loading_orders:
+    page: document
+    duplicate: true
+    columns:
+      order_no:      { type: sequence, format: "LO-{YYYY}-{#####}", reset: yearly }
+      order_date:    { type: date, required: true, default: today }
+      quantity:      { type: decimal, required: true, min: 0 }
+      unit:          { type: enum, values: [ton, liter, kg], default: ton, required: true }
+      unit_price:    { type: decimal, min: 0 }
+      exchange_rate: { type: decimal, min: 0 }
+      unit_cost:     { type: decimal, min: 0 }
+      destination:   { type: string, required: true }
+      valid_until:   { type: date }
+      customer_ref:  { type: string }
+      status:        { type: enum, values: [issued, closed, cancelled], default: issued, required: true }
+      note:          { type: text }
+    relations:
+      customer: { type: belongs_to, table: customers }
+      product:  { type: belongs_to, table: products }
+      depot:    { type: belongs_to, table: depots }
+      currency: { type: belongs_to, table: currency_rates }
+      trips:    { type: has_many, table: trips, foreign_key: loading_order_id }
+    computed:
+      title:          { expr: "concat(order_no, ' - ', product.name, ' - ', customer.name)", type: string }
+      total_amount:   { expr: "round(quantity * coalesce(unit_price, 0), 2)", type: decimal }
+      total_usd:      { expr: "round(quantity * coalesce(unit_price, 0) / coalesce(exchange_rate, 1), 2)", type: decimal }
+      planned_qty:    { expr: "coalesce(sum(trips.planned_qty), 0)", type: decimal }
+      loaded_qty:     { expr: "coalesce(sum(trips.loaded_qty), 0)", type: decimal }
+      delivered_qty:  { expr: "coalesce(sum(trips.delivered_qty), 0)", type: decimal }
+      remaining_qty:  { expr: "quantity - coalesce(sum(trips.loaded_qty), 0)", type: decimal }
+      loaded_percent: { expr: "quantity > 0 ? round(coalesce(sum(trips.loaded_qty), 0) * 100.0 / quantity, 1) : 0", type: decimal }
+      shortage_qty:   { expr: "coalesce(sum(trips.shortage_qty), 0)", type: decimal }
+      billed_usd:     { expr: "round(coalesce(sum(trips.billed_qty), 0) * coalesce(unit_price, 0) / coalesce(exchange_rate, 1), 2)", type: decimal }
+      trip_count:     { expr: "count(trips)", type: int }
+      open_trips:     { expr: "coalesce(sum(trips.open_flag), 0)", type: decimal }
+      is_expired:     { expr: "status == 'issued' && valid_until != null && is_past(valid_until)", type: boolean }
+    document:
+      lines: trips
+      header: [customer, product, quantity, unit, depot, destination, order_date, currency, unit_price, exchange_rate, unit_cost, valid_until, customer_ref, note]
+      header_summary: [customer, product, quantity]
+      totals: [total_amount, total_usd, planned_qty, loaded_qty, remaining_qty, delivered_qty, shortage_qty, billed_usd, trip_count]
+      line_fields: [tanker, driver, planned_qty, freight_rate, driver_allowance, allowance_percent, note]
+      carry:
+        tanker: { freight_rate: freight_rate }
+      merge_lines: false
+    workflow:
+      field: status
+      locked: [closed, cancelled]
+      save_and: false
+      transitions:
+        - { from: issued, to: closed, label: "Close order", icon: circle-check, color: green,
+            guard: "open_trips == 0", error: "Some trips are still on the way. Unload or cancel them first." }
+        - { from: issued, to: cancelled, label: "Cancel order", icon: circle-x, color: red, confirm: true,
+            guard: "loaded_qty == 0", error: "Tankers have already loaded on this order. Close it instead." }
+        - { from: closed, to: issued, label: "Reopen", icon: arrow-back-up, roles: [admin] }
+    actions:
+      on_create:
+        - guard: "new.quantity > 0"
+          error: "Enter the quantity ordered."
+        - guard: "new.unit == product.unit"
+          error: "The order has to be in the product's own unit (see Products)."
+        - guard: "new.exchange_rate == null || new.exchange_rate > 0"
+          error: "The rate has to be more than zero."
+        - when: "new.exchange_rate == null"
+          do: update
+          table: loading_orders
+          where: "id == new.id"
+          set:
+            exchange_rate: "currency.per_usd"
+        - when: "new.unit_price == null"
+          do: update
+          table: loading_orders
+          where: "id == new.id"
+          set:
+            unit_price: "round(product.current_price * coalesce(new.exchange_rate, currency.per_usd), 2)"
+        - when: "new.unit_cost == null"
+          do: update
+          table: loading_orders
+          where: "id == new.id"
+          set:
+            unit_cost: "product.current_cost"
+      on_update:
+        - guard: "new.unit == product.unit"
+          error: "The order has to be in the product's own unit (see Products)."
+        - guard: "new.exchange_rate == null || new.exchange_rate > 0"
+          error: "The rate has to be more than zero."
+        - guard: "old.loaded_qty == 0 || (new.unit_price == old.unit_price && new.exchange_rate == old.exchange_rate && new.customer_id == old.customer_id && new.product_id == old.product_id && new.depot_id == old.depot_id && new.unit_cost == old.unit_cost)"
+          error: "Tankers have loaded on this order: its customer, product, depot and prices are fixed now."
+        - when: "new.exchange_rate == null"
+          do: update
+          table: loading_orders
+          where: "id == new.id"
+          set:
+            exchange_rate: "currency.per_usd"
+        - when: "new.unit_price == null"
+          do: update
+          table: loading_orders
+          where: "id == new.id"
+          set:
+            unit_price: "round(product.current_price * coalesce(new.exchange_rate, currency.per_usd), 2)"
+    print:
+      loading_order:
+        title: "Loading Order"
+        blocks:
+          - { block: letterhead }
+          - { block: meta, fields: [order_no, order_date, customer, product, quantity, unit, depot, destination, valid_until, customer_ref] }
+          - { block: lines, columns: [trip_no, tanker, driver, planned_qty, seal_no], amount: false, numbered: true }
+          - { block: notes, field: note }
+          - { block: terms, setting: order_terms }
+          - { block: code, of: order_no, format: qr }
+          - { block: signatures, names: [Issued by, Depot, Driver] }
+      confirmation:
+        title: "Sale Confirmation"
+        blocks:
+          - { block: letterhead }
+          - { block: meta, fields: [order_no, order_date, customer, product, quantity, unit, currency, unit_price, exchange_rate, depot, destination, valid_until] }
+          - { block: totals, fields: [total_amount, total_usd, loaded_qty, remaining_qty] }
+          - { block: amount_in_words, of: total_usd }
+          - { block: terms, setting: order_terms }
+          - { block: signatures, names: [For the seller, Customer] }
+    ui:
+      icon: file-description
+      color: orange
+      label: title
+      amount_in_words: total_usd
+      form: [customer, product, quantity, unit, depot, destination]
+      list: [order_no, order_date, customer, product, quantity, unit, loaded_qty, remaining_qty, loaded_percent, total_usd, depot, status]
+      search: [order_no, destination, customer_ref, customer, product, depot]
+      sort: order_date
+      filters:
+        - { field: status,     type: select }
+        - { field: customer,   type: select }
+        - { field: product,    type: select }
+        - { field: depot,      type: select }
+        - { field: order_date, type: date_range }
+        - { field: is_expired, type: boolean }
+      views:
+        - { label: Open, filter: { status: issued }, default: true }
+        - { label: Closed, filter: { status: closed } }
+
+  # One tanker, one trip, on one loading order. The lines of the order,
+  # and the board the loading desk works from.
+  trips:
+    page: board
+    board:
+      column_field: status
+      card: { title: tanker, subtitle: loading_order, badge: loaded_qty, meta: [driver, load_date] }
+      order: id
+    columns:
+      trip_no:           { type: sequence, format: "TR-{YYYY}-{#####}", reset: yearly }
+      planned_qty:       { type: decimal, default: 0, min: 0 }
+      status:            { type: enum, values: [issued, loaded, in_transit, unloaded, closed, cancelled], default: issued, required: true }
+      load_date:         { type: date }
+      loaded_qty:        { type: decimal, default: 0, min: 0 }
+      seal_no:           { type: string }
+      departed_on:       { type: date }
+      unload_date:       { type: date }
+      delivered_qty:     { type: decimal, default: 0, min: 0 }
+      freight_rate:      { type: decimal, default: 0, min: 0 }
+      driver_allowance:  { type: decimal, default: 0, min: 0 }
+      allowance_percent: { type: decimal, default: 0.5, min: 0, max: 10 }
+      note:              { type: string }
+    relations:
+      loading_order: { type: belongs_to, table: loading_orders }
+      tanker:        { type: belongs_to, table: tankers }
+      driver:        { type: belongs_to, table: drivers }
+    computed:
+      open_flag:        { expr: "status == 'issued' || status == 'loaded' || status == 'in_transit' ? 1 : 0", type: int }
+      road_flag:        { expr: "status == 'loaded' || status == 'in_transit' ? 1 : 0", type: int }
+      shortage_qty:     { expr: "status == 'unloaded' || status == 'closed' ? loaded_qty - delivered_qty : 0", type: decimal }
+      shortage_percent: { expr: "(status == 'unloaded' || status == 'closed') && loaded_qty > 0 ? round((loaded_qty - delivered_qty) * 100.0 / loaded_qty, 2) : 0", type: decimal }
+      billed_qty:       { expr: "status == 'unloaded' || status == 'closed' ? delivered_qty : loaded_qty", type: decimal }
+      billed_usd:       { expr: "round((status == 'unloaded' || status == 'closed' ? delivered_qty : loaded_qty) * loading_order.unit_price / loading_order.exchange_rate, 2)", type: decimal }
+      cost_usd:         { expr: "round(loaded_qty * loading_order.unit_cost, 2)", type: decimal }
+      freight_usd:      { expr: "status == 'unloaded' || status == 'closed' ? round(loaded_qty * freight_rate, 2) : 0", type: decimal }
+      excess_loss_qty:  { expr: "(status == 'unloaded' || status == 'closed') && loaded_qty - delivered_qty > loaded_qty * allowance_percent / 100.0 ? loaded_qty - delivered_qty - loaded_qty * allowance_percent / 100.0 : 0", type: decimal }
+      shortage_charge_usd: { expr: "(status == 'unloaded' || status == 'closed') && loaded_qty - delivered_qty > loaded_qty * allowance_percent / 100.0 ? round((loaded_qty - delivered_qty - loaded_qty * allowance_percent / 100.0) * loading_order.unit_price / loading_order.exchange_rate, 2) : 0", type: decimal }
+      days_on_road:     { expr: "load_date == null ? 0 : days_between(load_date, coalesce(unload_date, today()))", type: int }
     workflow:
       field: status
       transitions:
-        - { from: booked,  to: arrived, label: "Arrived" }
-        - { from: arrived, to: done,    label: "Done", icon: check }
-        - { from: booked,  to: no_show, label: "Did not come", color: red }
+        - { from: issued, to: loaded, label: "Loaded at depot", icon: gas-station, color: orange,
+            ask: [load_date, loaded_qty, seal_no], optional: [seal_no],
+            guard: "loaded_qty > 0", error: "Enter the quantity the depot loaded." }
+        - { from: loaded, to: in_transit, label: "Departed", icon: truck, color: blue, ask: [departed_on] }
+        - { from: in_transit, to: unloaded, label: "Unloaded", icon: truck-loading, color: teal,
+            ask: [unload_date, delivered_qty],
+            guard: "delivered_qty > 0", error: "Enter the quantity delivered at the destination." }
+        - { from: unloaded, to: closed, label: "Close trip", icon: circle-check, color: green }
+        - { from: issued, to: cancelled, label: "Cancel trip", icon: circle-x, color: red, confirm: true }
+    actions:
+      on_create:
+        # The tanker's own driver, when nobody picked another.
+        - when: "new.driver_id == null && tanker.driver_id != null"
+          do: update
+          table: trips
+          where: "id == new.id"
+          set:
+            driver_id: "tanker.driver_id"
+      on_update:
+        - guard: "new.status != old.status || (new.loaded_qty == old.loaded_qty && new.delivered_qty == old.delivered_qty)"
+          error: "Loaded and delivered quantities are entered with the Loaded and Unloaded buttons."
+        - guard: "old.status == 'issued' || (new.tanker_id == old.tanker_id && new.freight_rate == old.freight_rate && new.driver_allowance == old.driver_allowance && new.allowance_percent == old.allowance_percent)"
+          error: "The tanker has loaded: its tanker, freight and allowances are fixed now."
+        # ---- loaded: the customer is charged, the depot is owed -------
+        - when: "new.status == 'loaded' && old.status != 'loaded'"
+          do: insert
+          table: customer_ledger
+          set:
+            customer_id: "loading_order.customer_id"
+            entry_date:  "new.load_date"
+            doc_type:    "'loading'"
+            doc_no:      "new.trip_no"
+            memo:        "concat(loading_order.order_no, ' - ', new.loaded_qty, ' loaded on ', tanker.plate_no)"
+            debit:       "round(new.loaded_qty * loading_order.unit_price / loading_order.exchange_rate, 2)"
+            credit:      "0"
+        - when: "new.status == 'loaded' && old.status != 'loaded'"
+          do: post
+          memo: "concat('Trip ', new.trip_no, ' loaded - ', loading_order.order_no)"
+          lines:
+            - { account: "1200", debit:  "round(new.loaded_qty * loading_order.unit_price / loading_order.exchange_rate, 2)" }
+            - { account: "4000", credit: "round(new.loaded_qty * loading_order.unit_price / loading_order.exchange_rate, 2)" }
+        - when: "new.status == 'loaded' && old.status != 'loaded' && loading_order.unit_cost > 0"
+          do: insert
+          table: depot_ledger
+          set:
+            depot_id:   "loading_order.depot_id"
+            entry_date: "new.load_date"
+            doc_type:   "'loading'"
+            doc_no:     "new.trip_no"
+            memo:       "concat(loading_order.order_no, ' - ', new.loaded_qty, ' loaded on ', tanker.plate_no)"
+            debit:      "0"
+            credit:     "round(new.loaded_qty * loading_order.unit_cost, 2)"
+        - when: "new.status == 'loaded' && old.status != 'loaded' && loading_order.unit_cost > 0"
+          do: post
+          memo: "concat('Trip ', new.trip_no, ' - cost of fuel loaded')"
+          lines:
+            - { account: "5000", debit:  "round(new.loaded_qty * loading_order.unit_cost, 2)" }
+            - { account: "2200", credit: "round(new.loaded_qty * loading_order.unit_cost, 2)" }
+        # ---- unloaded: shortage, freight, allowance -------------------
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && new.delivered_qty != new.loaded_qty"
+          do: insert
+          table: customer_ledger
+          set:
+            customer_id: "loading_order.customer_id"
+            entry_date:  "new.unload_date"
+            doc_type:    "'shortage'"
+            doc_no:      "new.trip_no"
+            memo:        "concat(loading_order.order_no, ' - delivered ', new.delivered_qty, ' of ', new.loaded_qty)"
+            debit:       "new.delivered_qty > new.loaded_qty ? round((new.delivered_qty - new.loaded_qty) * loading_order.unit_price / loading_order.exchange_rate, 2) : 0"
+            credit:      "new.loaded_qty > new.delivered_qty ? round((new.loaded_qty - new.delivered_qty) * loading_order.unit_price / loading_order.exchange_rate, 2) : 0"
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && new.loaded_qty > new.delivered_qty"
+          do: post
+          memo: "concat('Trip ', new.trip_no, ' - shortage credited to the customer')"
+          lines:
+            - { account: "4000", debit:  "round((new.loaded_qty - new.delivered_qty) * loading_order.unit_price / loading_order.exchange_rate, 2)" }
+            - { account: "1200", credit: "round((new.loaded_qty - new.delivered_qty) * loading_order.unit_price / loading_order.exchange_rate, 2)" }
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && new.delivered_qty > new.loaded_qty"
+          do: post
+          memo: "concat('Trip ', new.trip_no, ' - excess charged to the customer')"
+          lines:
+            - { account: "1200", debit:  "round((new.delivered_qty - new.loaded_qty) * loading_order.unit_price / loading_order.exchange_rate, 2)" }
+            - { account: "4000", credit: "round((new.delivered_qty - new.loaded_qty) * loading_order.unit_price / loading_order.exchange_rate, 2)" }
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && tanker.ownership == 'hired' && new.freight_rate > 0"
+          do: insert
+          table: owner_ledger
+          set:
+            tanker_owner_id: "tanker.tanker_owner_id"
+            entry_date:      "new.unload_date"
+            doc_type:        "'freight'"
+            doc_no:          "new.trip_no"
+            memo:            "concat('Freight ', tanker.plate_no, ' - ', loading_order.order_no, ' to ', loading_order.destination)"
+            debit:           "0"
+            credit:          "round(new.loaded_qty * new.freight_rate, 2)"
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && tanker.ownership == 'hired' && new.freight_rate > 0"
+          do: post
+          memo: "concat('Trip ', new.trip_no, ' - freight ', tanker.plate_no)"
+          lines:
+            - { account: "5100", debit:  "round(new.loaded_qty * new.freight_rate, 2)" }
+            - { account: "2000", credit: "round(new.loaded_qty * new.freight_rate, 2)" }
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && tanker.ownership == 'hired' && new.loaded_qty - new.delivered_qty > new.loaded_qty * new.allowance_percent / 100.0"
+          do: insert
+          table: owner_ledger
+          set:
+            tanker_owner_id: "tanker.tanker_owner_id"
+            entry_date:      "new.unload_date"
+            doc_type:        "'shortage'"
+            doc_no:          "new.trip_no"
+            memo:            "concat('Shortage beyond tolerance ', tanker.plate_no, ' - ', round(new.loaded_qty - new.delivered_qty - new.loaded_qty * new.allowance_percent / 100.0, 3))"
+            debit:           "round((new.loaded_qty - new.delivered_qty - new.loaded_qty * new.allowance_percent / 100.0) * loading_order.unit_price / loading_order.exchange_rate, 2)"
+            credit:          "0"
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && tanker.ownership == 'hired' && new.loaded_qty - new.delivered_qty > new.loaded_qty * new.allowance_percent / 100.0"
+          do: post
+          memo: "concat('Trip ', new.trip_no, ' - shortage charged to ', tanker.plate_no)"
+          lines:
+            - { account: "2000", debit:  "round((new.loaded_qty - new.delivered_qty - new.loaded_qty * new.allowance_percent / 100.0) * loading_order.unit_price / loading_order.exchange_rate, 2)" }
+            - { account: "4200", credit: "round((new.loaded_qty - new.delivered_qty - new.loaded_qty * new.allowance_percent / 100.0) * loading_order.unit_price / loading_order.exchange_rate, 2)" }
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && new.driver_allowance > 0"
+          do: insert
+          table: driver_ledger
+          set:
+            driver_id:  "new.driver_id"
+            entry_date: "new.unload_date"
+            doc_type:   "'allowance'"
+            doc_no:     "new.trip_no"
+            memo:       "concat('Trip allowance ', tanker.plate_no, ' to ', loading_order.destination)"
+            debit:      "0"
+            credit:     "new.driver_allowance"
+        - when: "new.status == 'unloaded' && old.status != 'unloaded' && new.driver_allowance > 0"
+          do: post
+          memo: "concat('Trip ', new.trip_no, ' - driver allowance')"
+          lines:
+            - { account: "5200", debit:  "new.driver_allowance" }
+            - { account: "2100", credit: "new.driver_allowance" }
+      on_delete:
+        - guard: "old.status == 'issued' || old.status == 'cancelled'"
+          error: "This tanker has loaded. A loaded trip is not removed."
     ui:
-      icon: calendar-event
-      form: [client, service, starts_at]
-      list: [starts_at, client, service, status]
-      sort: starts_at
+      icon: route
+      color: orange
+      label: trip_no
+      form: [loading_order, tanker, driver, planned_qty, freight_rate, driver_allowance, allowance_percent]
+      list: [trip_no, loading_order, tanker, driver, status, load_date, loaded_qty, unload_date, delivered_qty, shortage_qty, shortage_percent, billed_usd]
+      search: [trip_no, seal_no, note, tanker, driver, loading_order]
+      sort: id
       filters:
-        - { field: status, type: select }
-    seed:
-      - { client_id: 1, service_id: 1, starts_at: "2026-09-21 09:00:00", status: done }
-      - { client_id: 2, service_id: 2, starts_at: "2026-09-23 10:30:00", status: booked }
+        - { field: status,        type: select }
+        - { field: loading_order, type: select }
+        - { field: tanker,        type: select }
+        - { field: driver,        type: select }
+        - { field: load_date,     type: date_range }
+        - { field: unload_date,   type: date_range }
+      views:
+        - { label: On the road, filter: { status: in_transit } }
+        - { label: Waiting to load, filter: { status: issued } }
+
+  # ------------------------------------------------------------------
+  # MONEY
+  # ------------------------------------------------------------------
+
+  # Money in from a customer, or out to a tanker owner, a driver or a
+  # depot - in the currency of the cash box it goes through. Posted as it
+  # is saved; a mistake is cancelled (the reversal is written) and entered
+  # again.
+  payments:
+    columns:
+      voucher_no:    { type: sequence, format: "PV-{YYYY}-{#####}", reset: yearly }
+      payment_date:  { type: date, required: true, default: today }
+      direction:     { type: enum, values: [received, paid], default: received, required: true }
+      party_kind:    { type: enum, values: [customer, tanker_owner, driver, depot], default: customer, required: true }
+      method:        { type: enum, values: [cash, bank, hawala], default: cash, required: true }
+      amount:        { type: decimal, required: true, min: 0 }
+      exchange_rate: { type: decimal, min: 0 }
+      reference:     { type: string }
+      description:   { type: string }
+      status:        { type: enum, values: [posted, cancelled], default: posted, required: true }
+    relations:
+      customer:     { type: belongs_to, table: customers }
+      tanker_owner: { type: belongs_to, table: tanker_owners }
+      driver:       { type: belongs_to, table: drivers }
+      depot:        { type: belongs_to, table: depots }
+      currency:     { type: belongs_to, table: currency_rates }
+      cash_account: { type: belongs_to, table: cash_accounts }
+    computed:
+      amount_usd: { expr: "round(amount / coalesce(exchange_rate, 1), 2)", type: decimal }
+      party:      { expr: "coalesce(customer.name, coalesce(tanker_owner.name, coalesce(driver.name, depot.name)))", type: string }
+    workflow:
+      field: status
+      locked: [posted, cancelled]
+      transitions:
+        - { from: posted, to: cancelled, label: "Cancel payment", icon: receipt-refund, color: red, confirm: true,
+            roles: [admin, accountant] }
+    actions:
+      on_create:
+        - guard: "new.amount > 0"
+          error: "Enter the amount."
+        - guard: "new.exchange_rate == null || new.exchange_rate > 0"
+          error: "The rate has to be more than zero."
+        - guard: "cash_account.currency_id == new.currency_id"
+          error: "The cash box keeps another currency. Pick the box of this currency."
+        - guard: "(new.party_kind == 'customer' && new.customer_id != null) || (new.party_kind == 'tanker_owner' && new.tanker_owner_id != null) || (new.party_kind == 'driver' && new.driver_id != null) || (new.party_kind == 'depot' && new.depot_id != null)"
+          error: "Pick who the money is from or to."
+        - when: "new.exchange_rate == null"
+          do: update
+          table: payments
+          where: "id == new.id"
+          set:
+            exchange_rate: "currency.per_usd"
+        - do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "new.payment_date"
+            doc_type:        "new.direction == 'received' ? 'receipt' : 'payment'"
+            doc_no:          "new.voucher_no"
+            description:     "concat(new.direction == 'received' ? 'From ' : 'To ', coalesce(customer.name, coalesce(tanker_owner.name, coalesce(driver.name, depot.name))))"
+            cash_in:         "new.direction == 'received' ? new.amount : 0"
+            cash_out:        "new.direction == 'paid' ? new.amount : 0"
+            amount_usd:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
+        - when: "new.party_kind == 'customer'"
+          do: insert
+          table: customer_ledger
+          set:
+            customer_id: "new.customer_id"
+            entry_date:  "new.payment_date"
+            doc_type:    "'payment'"
+            doc_no:      "new.voucher_no"
+            memo:        "concat(new.direction == 'received' ? 'Received ' : 'Paid ', new.amount, ' ', currency.code, ' - ', new.method)"
+            debit:       "new.direction == 'paid' ? round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2) : 0"
+            credit:      "new.direction == 'received' ? round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2) : 0"
+        - when: "new.party_kind == 'tanker_owner'"
+          do: insert
+          table: owner_ledger
+          set:
+            tanker_owner_id: "new.tanker_owner_id"
+            entry_date:      "new.payment_date"
+            doc_type:        "'payment'"
+            doc_no:          "new.voucher_no"
+            memo:            "concat(new.direction == 'received' ? 'Received ' : 'Paid ', new.amount, ' ', currency.code, ' - ', new.method)"
+            debit:           "new.direction == 'paid' ? round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2) : 0"
+            credit:          "new.direction == 'received' ? round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2) : 0"
+        - when: "new.party_kind == 'driver'"
+          do: insert
+          table: driver_ledger
+          set:
+            driver_id:  "new.driver_id"
+            entry_date: "new.payment_date"
+            doc_type:   "'payment'"
+            doc_no:     "new.voucher_no"
+            memo:       "concat(new.direction == 'received' ? 'Received ' : 'Paid ', new.amount, ' ', currency.code, ' - ', new.method)"
+            debit:      "new.direction == 'paid' ? round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2) : 0"
+            credit:     "new.direction == 'received' ? round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2) : 0"
+        - when: "new.party_kind == 'depot'"
+          do: insert
+          table: depot_ledger
+          set:
+            depot_id:   "new.depot_id"
+            entry_date: "new.payment_date"
+            doc_type:   "'payment'"
+            doc_no:     "new.voucher_no"
+            memo:       "concat(new.direction == 'received' ? 'Received ' : 'Paid ', new.amount, ' ', currency.code, ' - ', new.method)"
+            debit:      "new.direction == 'paid' ? round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2) : 0"
+            credit:     "new.direction == 'received' ? round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2) : 0"
+        - when: "new.direction == 'received'"
+          do: post
+          memo: "concat('Voucher ', new.voucher_no, ' - received')"
+          lines:
+            - { account: "cash_account.account_code", debit: "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)" }
+            - { account: "new.party_kind == 'customer' ? '1200' : (new.party_kind == 'tanker_owner' ? '2000' : (new.party_kind == 'driver' ? '2100' : '2200'))",
+                credit: "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)" }
+        - when: "new.direction == 'paid'"
+          do: post
+          memo: "concat('Voucher ', new.voucher_no, ' - paid')"
+          lines:
+            - { account: "new.party_kind == 'customer' ? '1200' : (new.party_kind == 'tanker_owner' ? '2000' : (new.party_kind == 'driver' ? '2100' : '2200'))",
+                debit: "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)" }
+            - { account: "cash_account.account_code", credit: "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)" }
+      on_update:
+        - when: "new.status == 'cancelled' && old.status == 'posted'"
+          do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "today()"
+            doc_type:        "'cancellation'"
+            doc_no:          "new.voucher_no"
+            description:     "concat('Cancelled ', new.voucher_no)"
+            cash_in:         "new.direction == 'paid' ? new.amount : 0"
+            cash_out:        "new.direction == 'received' ? new.amount : 0"
+            amount_usd:      "new.amount_usd"
+        - when: "new.status == 'cancelled' && old.status == 'posted' && new.party_kind == 'customer'"
+          do: insert
+          table: customer_ledger
+          set:
+            customer_id: "new.customer_id"
+            entry_date:  "today()"
+            doc_type:    "'cancellation'"
+            doc_no:      "new.voucher_no"
+            memo:        "concat('Cancelled ', new.voucher_no)"
+            debit:       "new.direction == 'received' ? new.amount_usd : 0"
+            credit:      "new.direction == 'paid' ? new.amount_usd : 0"
+        - when: "new.status == 'cancelled' && old.status == 'posted' && new.party_kind == 'tanker_owner'"
+          do: insert
+          table: owner_ledger
+          set:
+            tanker_owner_id: "new.tanker_owner_id"
+            entry_date:      "today()"
+            doc_type:        "'cancellation'"
+            doc_no:          "new.voucher_no"
+            memo:            "concat('Cancelled ', new.voucher_no)"
+            debit:           "new.direction == 'received' ? new.amount_usd : 0"
+            credit:          "new.direction == 'paid' ? new.amount_usd : 0"
+        - when: "new.status == 'cancelled' && old.status == 'posted' && new.party_kind == 'driver'"
+          do: insert
+          table: driver_ledger
+          set:
+            driver_id:  "new.driver_id"
+            entry_date: "today()"
+            doc_type:   "'cancellation'"
+            doc_no:     "new.voucher_no"
+            memo:       "concat('Cancelled ', new.voucher_no)"
+            debit:      "new.direction == 'received' ? new.amount_usd : 0"
+            credit:     "new.direction == 'paid' ? new.amount_usd : 0"
+        - when: "new.status == 'cancelled' && old.status == 'posted' && new.party_kind == 'depot'"
+          do: insert
+          table: depot_ledger
+          set:
+            depot_id:   "new.depot_id"
+            entry_date: "today()"
+            doc_type:   "'cancellation'"
+            doc_no:     "new.voucher_no"
+            memo:       "concat('Cancelled ', new.voucher_no)"
+            debit:      "new.direction == 'received' ? new.amount_usd : 0"
+            credit:     "new.direction == 'paid' ? new.amount_usd : 0"
+        - when: "new.status == 'cancelled' && old.status == 'posted' && new.direction == 'received'"
+          do: post
+          memo: "concat('Cancelled voucher ', new.voucher_no)"
+          lines:
+            - { account: "new.party_kind == 'customer' ? '1200' : (new.party_kind == 'tanker_owner' ? '2000' : (new.party_kind == 'driver' ? '2100' : '2200'))",
+                debit: "new.amount_usd" }
+            - { account: "cash_account.account_code", credit: "new.amount_usd" }
+        - when: "new.status == 'cancelled' && old.status == 'posted' && new.direction == 'paid'"
+          do: post
+          memo: "concat('Cancelled voucher ', new.voucher_no)"
+          lines:
+            - { account: "cash_account.account_code", debit: "new.amount_usd" }
+            - { account: "new.party_kind == 'customer' ? '1200' : (new.party_kind == 'tanker_owner' ? '2000' : (new.party_kind == 'driver' ? '2100' : '2200'))",
+                credit: "new.amount_usd" }
+    print:
+      receipt:
+        title: "Payment Voucher"
+        paper: a5
+        copies: [Customer copy, Office copy]
+        blocks:
+          - { block: letterhead }
+          - { block: meta, fields: [voucher_no, payment_date, direction, party, method, cash_account, currency, amount, exchange_rate, amount_usd, reference, status] }
+          - { block: amount_in_words, of: amount }
+          - { block: notes, field: description }
+          - { block: terms, setting: receipt_note }
+          - { block: code, of: voucher_no, format: qr }
+          - { block: signatures, names: [Received by, Paid by] }
+    ui:
+      icon: cash-banknote
+      color: green
+      label: voucher_no
+      amount_in_words: amount
+      form: [payment_date, direction, party_kind, customer, tanker_owner, driver, depot, currency, cash_account, method, amount, exchange_rate, reference, description]
+      list: [voucher_no, payment_date, direction, party_kind, party, method, currency, amount, exchange_rate, amount_usd, cash_account, status]
+      search: [voucher_no, reference, description, customer, tanker_owner, driver, depot]
+      sort: payment_date
+      filters:
+        - { field: direction,    type: select }
+        - { field: party_kind,   type: select }
+        - { field: customer,     type: select }
+        - { field: tanker_owner, type: select }
+        - { field: driver,       type: select }
+        - { field: depot,        type: select }
+        - { field: cash_account, type: select }
+        - { field: method,       type: select }
+        - { field: status,       type: select }
+        - { field: payment_date, type: date_range }
+      summary:
+        totals: [amount_usd]
+        by: [direction, party_kind]
+      views:
+        - { label: Received, filter: { direction: received } }
+        - { label: Paid,     filter: { direction: paid } }
+
+  # Tanker running costs (fuel, repairs, tolls, a driver's road advance)
+  # and the office's own. A driver advance is not an expense: it is taken
+  # off what the driver is owed.
+  expenses:
+    columns:
+      expense_no:    { type: sequence, format: "EX-{YYYY}-{#####}", reset: yearly }
+      expense_date:  { type: date, required: true, default: today }
+      category:      { type: enum, values: [fuel, repair, tolls, driver_advance, rent, salaries, other], default: fuel, required: true }
+      amount:        { type: decimal, required: true, min: 0 }
+      exchange_rate: { type: decimal, min: 0 }
+      description:   { type: string, required: true }
+      reference:     { type: string }
+      status:        { type: enum, values: [posted, cancelled], default: posted, required: true }
+    relations:
+      tanker:       { type: belongs_to, table: tankers }
+      driver:       { type: belongs_to, table: drivers }
+      trip:         { type: belongs_to, table: trips }
+      currency:     { type: belongs_to, table: currency_rates }
+      cash_account: { type: belongs_to, table: cash_accounts }
+    computed:
+      amount_usd: { expr: "round(amount / coalesce(exchange_rate, 1), 2)", type: decimal }
+    workflow:
+      field: status
+      locked: [posted, cancelled]
+      transitions:
+        - { from: posted, to: cancelled, label: "Cancel expense", icon: receipt-refund, color: red, confirm: true,
+            roles: [admin, accountant] }
+    actions:
+      on_create:
+        - guard: "new.amount > 0"
+          error: "Enter the amount."
+        - guard: "new.exchange_rate == null || new.exchange_rate > 0"
+          error: "The rate has to be more than zero."
+        - guard: "cash_account.currency_id == new.currency_id"
+          error: "The cash box keeps another currency. Pick the box of this currency."
+        - guard: "new.category != 'driver_advance' || new.driver_id != null"
+          error: "A driver advance needs the driver."
+        - when: "new.exchange_rate == null"
+          do: update
+          table: expenses
+          where: "id == new.id"
+          set:
+            exchange_rate: "currency.per_usd"
+        - do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "new.expense_date"
+            doc_type:        "'expense'"
+            doc_no:          "new.expense_no"
+            description:     "new.description"
+            cash_in:         "0"
+            cash_out:        "new.amount"
+            amount_usd:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
+        - when: "new.category == 'driver_advance'"
+          do: insert
+          table: driver_ledger
+          set:
+            driver_id:  "new.driver_id"
+            entry_date: "new.expense_date"
+            doc_type:   "'advance'"
+            doc_no:     "new.expense_no"
+            memo:       "new.description"
+            debit:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
+            credit:     "0"
+        - do: post
+          memo: "concat('Expense ', new.expense_no, ' - ', new.description)"
+          lines:
+            - { account: "new.category == 'fuel' ? '6100' : (new.category == 'repair' ? '6200' : (new.category == 'tolls' ? '6300' : (new.category == 'driver_advance' ? '2100' : (new.category == 'rent' ? '6510' : (new.category == 'salaries' ? '6520' : '6590')))))",
+                debit: "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)" }
+            - { account: "cash_account.account_code", credit: "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)" }
+      on_update:
+        - when: "new.status == 'cancelled' && old.status == 'posted'"
+          do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "today()"
+            doc_type:        "'cancellation'"
+            doc_no:          "new.expense_no"
+            description:     "concat('Cancelled ', new.expense_no)"
+            cash_in:         "new.amount"
+            cash_out:        "0"
+            amount_usd:      "new.amount_usd"
+        - when: "new.status == 'cancelled' && old.status == 'posted' && new.category == 'driver_advance'"
+          do: insert
+          table: driver_ledger
+          set:
+            driver_id:  "new.driver_id"
+            entry_date: "today()"
+            doc_type:   "'cancellation'"
+            doc_no:     "new.expense_no"
+            memo:       "concat('Cancelled ', new.expense_no)"
+            debit:      "0"
+            credit:     "new.amount_usd"
+        - when: "new.status == 'cancelled' && old.status == 'posted'"
+          do: post
+          memo: "concat('Cancelled expense ', new.expense_no)"
+          lines:
+            - { account: "cash_account.account_code", debit: "new.amount_usd" }
+            - { account: "new.category == 'fuel' ? '6100' : (new.category == 'repair' ? '6200' : (new.category == 'tolls' ? '6300' : (new.category == 'driver_advance' ? '2100' : (new.category == 'rent' ? '6510' : (new.category == 'salaries' ? '6520' : '6590')))))",
+                credit: "new.amount_usd" }
+    ui:
+      icon: receipt-2
+      color: red
+      label: expense_no
+      form: [expense_date, category, tanker, driver, trip, currency, cash_account, amount, exchange_rate, description, reference]
+      list: [expense_no, expense_date, category, tanker, driver, description, currency, amount, amount_usd, cash_account, status]
+      search: [expense_no, description, reference, tanker, driver]
+      sort: expense_date
+      filters:
+        - { field: category,     type: select }
+        - { field: tanker,       type: select }
+        - { field: driver,       type: select }
+        - { field: cash_account, type: select }
+        - { field: status,       type: select }
+        - { field: expense_date, type: date_range }
+      summary:
+        totals: [amount_usd]
+        by: [category]
+
+  # A loan to a customer, a driver or a tanker owner, paid out of a cash
+  # box and repaid in instalments in the same currency.
+  loans:
+    page: detail
+    columns:
+      loan_no:       { type: sequence, format: "LN-{YYYY}-{####}", reset: yearly }
+      issue_date:    { type: date, required: true, default: today }
+      due_date:      { type: date, required: true }
+      party_kind:    { type: enum, values: [customer, driver, tanker_owner], default: driver, required: true }
+      amount:        { type: decimal, required: true, min: 0 }
+      exchange_rate: { type: decimal, min: 0 }
+      status:        { type: enum, values: [active, cancelled], default: active, required: true }
+      notes:         { type: text }
+    relations:
+      customer:     { type: belongs_to, table: customers }
+      driver:       { type: belongs_to, table: drivers }
+      tanker_owner: { type: belongs_to, table: tanker_owners }
+      currency:     { type: belongs_to, table: currency_rates }
+      cash_account: { type: belongs_to, table: cash_accounts }
+      repayments:   { type: has_many, table: loan_repayments, foreign_key: loan_id }
+    computed:
+      title:         { expr: "concat(loan_no, ' - ', coalesce(customer.name, coalesce(driver.name, tanker_owner.name)))", type: string }
+      borrower:      { expr: "coalesce(customer.name, coalesce(driver.name, tanker_owner.name))", type: string }
+      amount_usd:    { expr: "round(amount / coalesce(exchange_rate, 1), 2)", type: decimal }
+      repaid:        { expr: "coalesce(sum(repayments.counted_amount), 0)", type: decimal }
+      remaining:     { expr: "status == 'active' ? amount - coalesce(sum(repayments.counted_amount), 0) : 0", type: decimal }
+      remaining_usd: { expr: "status == 'active' ? round((amount - coalesce(sum(repayments.counted_amount), 0)) / coalesce(exchange_rate, 1), 2) : 0", type: decimal }
+      is_overdue:    { expr: "status == 'active' && amount - coalesce(sum(repayments.counted_amount), 0) > 0 && is_past(due_date)", type: boolean }
+      is_settled:    { expr: "status == 'active' && amount - coalesce(sum(repayments.counted_amount), 0) <= 0", type: boolean }
+    workflow:
+      field: status
+      locked: [active, cancelled]
+      transitions:
+        - { from: active, to: cancelled, label: "Cancel loan", icon: circle-x, color: red, confirm: true,
+            roles: [admin, accountant], guard: "repaid == 0", error: "Repayments have been taken on this loan; cancel them first." }
+    actions:
+      on_create:
+        - guard: "new.amount > 0"
+          error: "Enter the amount."
+        - guard: "new.exchange_rate == null || new.exchange_rate > 0"
+          error: "The rate has to be more than zero."
+        - guard: "new.due_date >= new.issue_date"
+          error: "The due date cannot be before the loan is given."
+        - guard: "cash_account.currency_id == new.currency_id"
+          error: "The cash box keeps another currency. Pick the box of this currency."
+        - guard: "(new.party_kind == 'customer' && new.customer_id != null) || (new.party_kind == 'driver' && new.driver_id != null) || (new.party_kind == 'tanker_owner' && new.tanker_owner_id != null)"
+          error: "Pick who the loan is given to."
+        - when: "new.exchange_rate == null"
+          do: update
+          table: loans
+          where: "id == new.id"
+          set:
+            exchange_rate: "currency.per_usd"
+        - do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "new.issue_date"
+            doc_type:        "'loan'"
+            doc_no:          "new.loan_no"
+            description:     "concat('Loan to ', coalesce(customer.name, coalesce(driver.name, tanker_owner.name)))"
+            cash_in:         "0"
+            cash_out:        "new.amount"
+            amount_usd:      "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)"
+        - do: post
+          memo: "concat('Loan ', new.loan_no, ' to ', coalesce(customer.name, coalesce(driver.name, tanker_owner.name)))"
+          lines:
+            - { account: "1400", debit: "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)" }
+            - { account: "cash_account.account_code", credit: "round(new.amount / coalesce(new.exchange_rate, currency.per_usd), 2)" }
+      on_update:
+        - when: "new.status == 'cancelled' && old.status == 'active'"
+          do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "today()"
+            doc_type:        "'cancellation'"
+            doc_no:          "new.loan_no"
+            description:     "concat('Cancelled ', new.loan_no)"
+            cash_in:         "new.amount"
+            cash_out:        "0"
+            amount_usd:      "new.amount_usd"
+        - when: "new.status == 'cancelled' && old.status == 'active'"
+          do: post
+          memo: "concat('Cancelled loan ', new.loan_no)"
+          lines:
+            - { account: "cash_account.account_code", debit: "new.amount_usd" }
+            - { account: "1400", credit: "new.amount_usd" }
+    detail:
+      hero: [borrower, loan_no, remaining]
+      groups:
+        - { label: Loan,     fields: [party_kind, customer, driver, tanker_owner, issue_date, due_date, status] }
+        - { label: Money,    fields: [currency, cash_account, amount, exchange_rate, amount_usd] }
+        - { label: Repaid,   fields: [repaid, remaining, remaining_usd, is_overdue, is_settled] }
+        - { label: Notes,    fields: [notes] }
+      related: [repayments]
+    print:
+      voucher:
+        title: "Loan Voucher"
+        paper: a5
+        copies: [Borrower copy, Office copy]
+        blocks:
+          - { block: letterhead }
+          - { block: meta, fields: [loan_no, issue_date, due_date, party_kind, borrower, cash_account, currency, amount, exchange_rate, amount_usd] }
+          - { block: amount_in_words, of: amount }
+          - { block: notes, field: notes }
+          - { block: signatures, names: [Borrower, Paid by, Approved by] }
+    ui:
+      icon: coins
+      color: grape
+      label: title
+      amount_in_words: amount
+      form: [issue_date, due_date, party_kind, customer, driver, tanker_owner, currency, cash_account, amount, exchange_rate, notes]
+      list: [loan_no, issue_date, due_date, party_kind, borrower, currency, amount, repaid, remaining, remaining_usd, is_overdue, status]
+      search: [loan_no, notes, customer, driver, tanker_owner]
+      sort: issue_date
+      filters:
+        - { field: party_kind,   type: select }
+        - { field: customer,     type: select }
+        - { field: driver,       type: select }
+        - { field: tanker_owner, type: select }
+        - { field: status,       type: select }
+        - { field: is_overdue,   type: boolean }
+        - { field: is_settled,   type: boolean }
+        - { field: due_date,     type: date_range }
+      views:
+        - { label: Overdue, filter: { is_overdue: true } }
+        - { label: Settled, filter: { is_settled: true } }
+
+  loan_repayments:
+    columns:
+      receipt_no:     { type: sequence, format: "LR-{YYYY}-{#####}", reset: yearly }
+      repayment_date: { type: date, required: true, default: today }
+      amount:         { type: decimal, required: true, min: 0 }
+      reference:      { type: string }
+      status:         { type: enum, values: [posted, cancelled], default: posted, required: true }
+    relations:
+      loan:         { type: belongs_to, table: loans }
+      cash_account: { type: belongs_to, table: cash_accounts }
+    computed:
+      amount_usd:     { expr: "round(amount / loan.exchange_rate, 2)", type: decimal }
+      counted_amount: { expr: "status == 'posted' ? amount : 0", type: decimal }
+    workflow:
+      field: status
+      locked: [posted, cancelled]
+      transitions:
+        - { from: posted, to: cancelled, label: "Cancel repayment", icon: receipt-refund, color: red, confirm: true,
+            roles: [admin, accountant] }
+    actions:
+      on_create:
+        - guard: "new.amount > 0"
+          error: "Enter the amount."
+        - guard: "loan.status == 'active'"
+          error: "This loan was cancelled."
+        - guard: "cash_account.currency_id == loan.currency_id"
+          error: "A loan is repaid in its own currency. Pick a cash box of that currency."
+        - guard: "new.amount <= loan.remaining + 0.01"
+          error: "That is more than is left on the loan."
+        - do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "new.repayment_date"
+            doc_type:        "'repayment'"
+            doc_no:          "new.receipt_no"
+            description:     "concat('Repayment of ', loan.loan_no)"
+            cash_in:         "new.amount"
+            cash_out:        "0"
+            amount_usd:      "round(new.amount / loan.exchange_rate, 2)"
+        - do: post
+          memo: "concat('Repayment ', new.receipt_no, ' of ', loan.loan_no)"
+          lines:
+            - { account: "cash_account.account_code", debit: "round(new.amount / loan.exchange_rate, 2)" }
+            - { account: "1400", credit: "round(new.amount / loan.exchange_rate, 2)" }
+      on_update:
+        - when: "new.status == 'cancelled' && old.status == 'posted'"
+          do: insert
+          table: cash_book
+          set:
+            cash_account_id: "new.cash_account_id"
+            entry_date:      "today()"
+            doc_type:        "'cancellation'"
+            doc_no:          "new.receipt_no"
+            description:     "concat('Cancelled ', new.receipt_no)"
+            cash_in:         "0"
+            cash_out:        "new.amount"
+            amount_usd:      "new.amount_usd"
+        - when: "new.status == 'cancelled' && old.status == 'posted'"
+          do: post
+          memo: "concat('Cancelled repayment ', new.receipt_no)"
+          lines:
+            - { account: "1400", debit: "new.amount_usd" }
+            - { account: "cash_account.account_code", credit: "new.amount_usd" }
+    print:
+      receipt:
+        title: "Repayment Receipt"
+        paper: a5
+        copies: [Borrower copy, Office copy]
+        blocks:
+          - { block: letterhead }
+          - { block: meta, fields: [receipt_no, repayment_date, loan, cash_account, amount, amount_usd, reference, status] }
+          - { block: amount_in_words, of: amount }
+          - { block: terms, setting: receipt_note }
+          - { block: signatures, names: [Received by, Borrower] }
+    ui:
+      icon: pig-money
+      color: grape
+      label: receipt_no
+      amount_in_words: amount
+      form: [loan, repayment_date, cash_account, amount, reference]
+      list: [receipt_no, repayment_date, loan, amount, amount_usd, cash_account, reference, status]
+      search: [receipt_no, reference, loan]
+      sort: repayment_date
+      filters:
+        - { field: loan,           type: select }
+        - { field: cash_account,   type: select }
+        - { field: status,         type: select }
+        - { field: repayment_date, type: date_range }
+
+# ====================================================================
+# REPORTS
+# ====================================================================
 
 reports:
-  by_service:
-    title: Appointments by service
-    table: appointments
-    group_by: { field: service.name }
+  daily_loading:
+    title: Daily loading report
+    icon: gas-station
+    table: trips
+    filter: "loaded_qty > 0"
+    group_by: { field: load_date, bucket: day, label: Day }
+    split_by: { field: loading_order.product.name, label: Product }
+    params:
+      - { field: load_date,              type: date_range }
+      - { field: loading_order.depot,    type: select }
+      - { field: loading_order.product,  type: select }
+      - { field: loading_order.customer, type: select }
     metrics:
-      - { label: Appointments, expr: "count()" }
-    chart: { type: bar, x: bucket, y: [Appointments] }
+      - { label: Trips,     expr: "count()" }
+      - { label: Loaded,    expr: "sum(loaded_qty)" }
+      - { label: Sales USD, expr: "sum(billed_usd)" }
+    chart: { type: bar, x: bucket, y: [Loaded] }
+
+  monthly_loading:
+    title: Monthly loading report
+    icon: calendar-stats
+    table: trips
+    filter: "loaded_qty > 0"
+    group_by: { field: load_date, bucket: month, label: Month }
+    split_by: { field: loading_order.product.name, label: Product }
+    params:
+      - { field: load_date,             type: date_range }
+      - { field: loading_order.depot,   type: select }
+      - { field: loading_order.product, type: select }
+    metrics:
+      - { label: Trips,     expr: "count()" }
+      - { label: Loaded,    expr: "sum(loaded_qty)" }
+      - { label: Delivered, expr: "sum(delivered_qty)" }
+      - { label: Sales USD, expr: "sum(billed_usd)" }
+    chart: { type: bar, x: bucket, y: [Loaded] }
+
+  sales_by_product:
+    title: Sales by product
+    icon: droplet
+    money: true
+    table: trips
+    filter: "loaded_qty > 0"
+    group_by: { field: loading_order.product.name, label: Product }
+    params:
+      - { field: load_date,              type: date_range }
+      - { field: loading_order.customer, type: select }
+      - { field: loading_order.depot,    type: select }
+    metrics:
+      - { label: Trips,     expr: "count()" }
+      - { label: Quantity,  expr: "sum(billed_qty)" }
+      - { label: Sales USD, expr: "sum(billed_usd)" }
+      - { label: Cost USD,  expr: "sum(cost_usd)" }
+    chart: { type: donut, x: bucket, y: [Sales USD] }
+    sort: Sales USD
+
+  sales_by_customer:
+    title: Sales by customer
+    icon: users
+    money: true
+    table: trips
+    filter: "loaded_qty > 0"
+    group_by: { field: loading_order.customer.name, label: Customer }
+    params:
+      - { field: load_date,             type: date_range }
+      - { field: loading_order.product, type: select }
+    metrics:
+      - { label: Trips,     expr: "count()" }
+      - { label: Quantity,  expr: "sum(billed_qty)" }
+      - { label: Sales USD, expr: "sum(billed_usd)" }
+    chart: { type: bar, x: bucket, y: [Sales USD] }
+    sort: Sales USD
+    limit: 50
+
+  loading_by_depot:
+    title: Loaded quantities per depot
+    icon: building-factory-2
+    table: trips
+    filter: "loaded_qty > 0"
+    group_by: { field: loading_order.depot.name, label: Depot }
+    split_by: { field: loading_order.product.name, label: Product }
+    params:
+      - { field: load_date, type: date_range }
+    metrics:
+      - { label: Trips,  expr: "count()" }
+      - { label: Loaded, expr: "sum(loaded_qty)" }
+    chart: { type: bar, x: bucket, y: [Loaded] }
+
+  customer_balances:
+    title: Customer balances (receivables)
+    icon: report-money
+    money: true
+    table: customers
+    group_by: { field: name, label: Customer }
+    params:
+      - { field: customer_type, type: select }
+      - { field: active,        type: boolean }
+    metrics:
+      - { label: Balance,      expr: "sum(balance)" }
+      - { label: Credit limit, expr: "sum(credit_limit)" }
+    having: "balance != 0"
+    sort: Balance
+    limit: 500
+
+  payable_balances:
+    title: Owed to tanker owners
+    icon: scale
+    money: true
+    table: tanker_owners
+    group_by: { field: name, label: Tanker owner }
+    metrics:
+      - { label: Balance, expr: "sum(balance)" }
+    having: "balance != 0"
+    sort: Balance
+    limit: 500
+
+  outstanding_loans:
+    title: Outstanding loans
+    icon: coins
+    money: true
+    table: loans
+    filter: "status == 'active' && remaining > 0"
+    group_by: { field: party_kind, label: Borrower type }
+    params:
+      - { field: party_kind, type: select }
+      - { field: due_date,   type: date_range }
+    metrics:
+      - { label: Loans,         expr: "count()" }
+      - { label: Lent USD,      expr: "sum(amount_usd)" }
+      - { label: Remaining USD, expr: "sum(remaining_usd)" }
+    chart: { type: pie, x: bucket, y: [Remaining USD] }
+
+  tanker_trips:
+    title: Tanker trips
+    icon: truck
+    table: trips
+    filter: "loaded_qty > 0"
+    group_by: { field: tanker.plate_no, label: Tanker }
+    params:
+      - { field: load_date, type: date_range }
+      - { field: tanker,    type: select }
+      - { field: driver,    type: select }
+    metrics:
+      - { label: Trips,       expr: "count()" }
+      - { label: Loaded,      expr: "sum(loaded_qty)" }
+      - { label: Delivered,   expr: "sum(delivered_qty)" }
+      - { label: Shortage,    expr: "sum(shortage_qty)" }
+      - { label: Freight USD, expr: "sum(freight_usd)" }
+    sort: Trips
+    limit: 100
+
+  tanker_expenses:
+    title: Tanker expenses
+    icon: receipt-2
+    money: true
+    table: expenses
+    filter: "status == 'posted' && tanker_id != null"
+    group_by: { field: tanker.plate_no, label: Tanker }
+    split_by: { field: category, label: Category }
+    params:
+      - { field: expense_date, type: date_range }
+      - { field: tanker,       type: select }
+      - { field: category,     type: multiselect }
+    metrics:
+      - { label: Amount USD, expr: "sum(amount_usd)" }
+      - { label: Entries,    expr: "count()" }
+    chart: { type: bar, x: bucket, y: [Amount USD] }
+
+  shortage_report:
+    title: Shortage report
+    icon: alert-triangle
+    table: trips
+    filter: "status == 'unloaded' || status == 'closed'"
+    group_by: { field: tanker.plate_no, label: Tanker }
+    params:
+      - { field: unload_date,           type: date_range }
+      - { field: loading_order.product, type: select }
+      - { field: tanker,                type: select }
+    metrics:
+      - { label: Trips,               expr: "count()" }
+      - { label: Loaded,              expr: "sum(loaded_qty)" }
+      - { label: Delivered,           expr: "sum(delivered_qty)" }
+      - { label: Shortage,            expr: "sum(shortage_qty)" }
+      - { label: Beyond tolerance,    expr: "sum(excess_loss_qty)" }
+      - { label: Charged USD,         expr: "sum(shortage_charge_usd)" }
+    sort: Shortage
+    limit: 100
+
+  profit_summary:
+    title: Trading profit by month
+    icon: chart-line
+    money: true
+    table: trips
+    filter: "loaded_qty > 0"
+    group_by: { field: load_date, bucket: month, label: Month }
+    params:
+      - { field: load_date,             type: date_range }
+      - { field: loading_order.product, type: select }
+    metrics:
+      - { label: Sales USD,     expr: "sum(billed_usd)" }
+      - { label: Cost USD,      expr: "sum(cost_usd)" }
+      - { label: Freight USD,   expr: "sum(freight_usd)" }
+      - { label: Recovered USD, expr: "sum(shortage_charge_usd)" }
+      - { label: Allowance USD, expr: "sum(driver_allowance)" }
+      - { label: Margin USD,    expr: "sum(billed_usd - cost_usd - freight_usd + shortage_charge_usd - driver_allowance)" }
+    chart: { type: line, x: bucket, y: [Sales USD, Margin USD] }
+
+  expense_summary:
+    title: Expenses by month
+    icon: receipt-2
+    money: true
+    table: expenses
+    filter: "status == 'posted'"
+    group_by: { field: expense_date, bucket: month, label: Month }
+    split_by: { field: category, label: Category }
+    params:
+      - { field: expense_date, type: date_range }
+      - { field: category,     type: multiselect }
+    metrics:
+      - { label: Amount USD, expr: "sum(amount_usd)" }
+    chart: { type: bar, x: bucket, y: [Amount USD] }
+
+  cash_received:
+    title: Money received
+    icon: cash-banknote
+    money: true
+    table: payments
+    filter: "status == 'posted' && direction == 'received'"
+    group_by: { field: payment_date, bucket: day, label: Day }
+    params:
+      - { field: payment_date, type: date_range }
+      - { field: customer,     type: select }
+      - { field: cash_account, type: select }
+    metrics:
+      - { label: Received USD, expr: "sum(amount_usd)" }
+      - { label: Vouchers,     expr: "count()" }
+    chart: { type: bar, x: bucket, y: [Received USD] }
 
 dashboard:
+  title: Today
   cards:
-    - { label: Appointments, report: by_service, metric: Appointments, agg: sum, icon: calendar-event, color: cyan }
-  charts: [by_service]
+    - { label: Loaded today,      report: daily_loading,     metric: Trips,         agg: last, icon: gas-station,  color: orange }
+    - { label: Sales this month,  report: profit_summary,    metric: Sales USD,     agg: last, icon: currency-dollar, color: green }
+    - { label: Margin this month, report: profit_summary,    metric: Margin USD,    agg: last, icon: trending-up,  color: teal }
+    - { label: Receivables,       report: customer_balances, metric: Balance,       agg: sum,  icon: report-money, color: blue }
+    - { label: Loans outstanding, report: outstanding_loans, metric: Remaining USD, agg: sum,  icon: coins,        color: grape }
+    - { label: Received today,    report: cash_received,     metric: Received USD,  agg: last, icon: cash-banknote, color: lime }
+  charts:
+    - daily_loading
+    - profit_summary
+    - sales_by_product
+    - expense_summary
+
+watches:
+  tanker_papers_expiring:
+    table: tanker_documents
+    when: "days_left <= 30 && days_left >= 0"
+    every: daily
+    to: { role: depot_staff }
+    level: warning
+    title: "concat(title, ' expires in ', days_left, ' days')"
+    body:  "concat('Renew the ', doc_type, ' before ', expiry_date, '.')"
+    link: tanker_documents
+    link_id: "id"
+    limit: 100
+
+  tanker_papers_expired:
+    table: tanker_documents
+    when: "is_expired"
+    every: daily
+    to: { role: admin }
+    level: critical
+    title: "concat(title, ' has expired')"
+    body:  "concat('The ', doc_type, ' expired on ', expiry_date, '.')"
+    link: tanker_documents
+    link_id: "id"
+    limit: 100
+
+  driver_license_expiring:
+    table: drivers
+    when: "active && license_expiring"
+    every: daily
+    to: { role: depot_staff }
+    level: warning
+    title: "concat(name, ': licence expires ', license_expiry)"
+    body:  "concat(license_days_left, ' days left on licence ', coalesce(license_no, '-'), '.')"
+    link: drivers
+    link_id: "id"
+    limit: 100
+
+  overdue_loans:
+    table: loans
+    when: "is_overdue"
+    every: daily
+    to: { role: accountant }
+    level: warning
+    title: "concat('Loan ', loan_no, ' is overdue')"
+    body:  "concat(borrower, ' still owes ', remaining, ' - due ', due_date, '.')"
+    link: loans
+    link_id: "id"
+    limit: 100
+
+  customers_over_limit:
+    table: customers
+    when: "active && over_limit"
+    every: daily
+    to: { role: accountant }
+    level: warning
+    title: "concat(name, ' is over the credit limit')"
+    body:  "concat('Balance ', balance, ' USD against a limit of ', credit_limit, ' USD.')"
+    link: customers
+    link_id: "id"
+    limit: 100
+
+  orders_expired:
+    table: loading_orders
+    when: "is_expired && remaining_qty > 0"
+    every: daily
+    to: { role: depot_staff }
+    level: info
+    title: "concat('Order ', order_no, ' has passed its date')"
+    body:  "concat(remaining_qty, ' still to load. Extend it or close it.')"
+    link: loading_orders
+    link_id: "id"
+    limit: 100
