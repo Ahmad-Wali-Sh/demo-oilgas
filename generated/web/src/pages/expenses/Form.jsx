@@ -523,7 +523,7 @@ function ExpensesFormInner({ initial, record, isNew, id, navigate, queryClient, 
               )}
             </Group>
 
-            {!isNew && canDelete && !locked && (
+            {!isNew && canDelete && (!locked) && (
               <Button
                 color="red"
                 variant="light"

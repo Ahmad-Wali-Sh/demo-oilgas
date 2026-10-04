@@ -465,7 +465,7 @@ function LoanRepaymentsFormInner({ initial, record, isNew, id, navigate, queryCl
               )}
             </Group>
 
-            {!isNew && canDelete && !locked && (
+            {!isNew && canDelete && (!locked) && (
               <Button
                 color="red"
                 variant="light"
